@@ -1,0 +1,151 @@
+# Version: v2026.12.23.01
+alias: ComfortZone EX50 - Avvikelselarm
+description: Skickar notis till din telefon endast vid avvikelser (larm, filter, elpatron, lång avfrostning, fläktstopp, lågt varmvatten eller tappad kontakt).
+mode: queued
+max: 5
+triggers:
+  - trigger: state
+    entity_id:
+      - binary_sensor.comfortzone_ex50_driftlarm
+      - binary_sensor.comfortzone_ex50_larm
+    to: "on"
+    not_from:
+      - unknown
+      - unavailable
+    id: alarm
+  - trigger: state
+    entity_id: binary_sensor.comfortzone_ex50_filterlarm
+    to: "on"
+    not_from:
+      - unknown
+      - unavailable
+    id: filter_alarm
+  - trigger: numeric_state
+    entity_id: sensor.comfortzone_ex50_filterbyte_dagar
+    below: 14
+    id: filter_soon
+  - trigger: state
+    entity_id: binary_sensor.comfortzone_ex50_elpatron_aktiv
+    to: "on"
+    not_from:
+      - unknown
+      - unavailable
+    id: aux_heat
+  - trigger: state
+    entity_id: binary_sensor.comfortzone_ex50_avfrostning
+    to: "on"
+    not_from:
+      - unknown
+      - unavailable
+    for:
+      minutes: 20
+    id: defrost_long
+  - trigger: numeric_state
+    entity_id: sensor.comfortzone_ex50_flakthastighet
+    below: 10
+    for:
+      minutes: 5
+    id: fan_stop
+  - trigger: numeric_state
+    entity_id: sensor.comfortzone_ex50_varmvatten
+    below: 42
+    for:
+      minutes: 30
+    id: low_hw
+  - trigger: state
+    entity_id: sensor.comfortzone_ex50_driftlage
+    to: "unavailable"
+    not_from:
+      - unknown
+      - unavailable
+    for:
+      minutes: 10
+    id: offline
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id == 'offline'
+         or (trigger.from_state is not none
+             and trigger.from_state.state not in ['unknown', 'unavailable']) }}
+actions:
+  - action: notify.send_message
+    metadata: {}
+    target:
+      entity_id: notify.mobile_app_din_telefon
+    data:
+      title: >-
+        {%- if trigger.id == 'alarm' -%}
+          ComfortZone EX50 - LARM AKTIVT
+        {%- elif trigger.id == 'filter_alarm' -%}
+          ComfortZone EX50 - Dags för filterbyte
+        {%- elif trigger.id == 'filter_soon' -%}
+          ComfortZone EX50 - Filterbyte snart
+        {%- elif trigger.id == 'aux_heat' -%}
+          ComfortZone EX50 - Elpatron gick in
+        {%- elif trigger.id == 'defrost_long' -%}
+          ComfortZone EX50 - Lång avfrostning
+        {%- elif trigger.id == 'fan_stop' -%}
+          ComfortZone EX50 - Fläktstopp
+        {%- elif trigger.id == 'low_hw' -%}
+          ComfortZone EX50 - Lågt varmvatten
+        {%- elif trigger.id == 'offline' -%}
+          ComfortZone EX50 - Tappad kontakt
+        {%- else -%}
+          ComfortZone EX50 - Avvikelse
+        {%- endif -%}
+      message: |-
+        {%- macro f1(v) -%}{{ '%.1f' % (v | float) if is_number(v) else '--' }}{%- endmacro -%}
+        {%- macro f2(v) -%}{{ '%.2f' % (v | float) if is_number(v) else '--' }}{%- endmacro -%}
+        {%- macro f0(v) -%}{{ (v | float | round(0) | int) if is_number(v) else '--' }}{%- endmacro -%}
+        {%- set p = 'comfortzone_ex50' -%}
+        {%- set raw = states('sensor.' ~ p ~ '_driftlage') -%}
+        {%- set aux_on = is_state('binary_sensor.' ~ p ~ '_elpatron_aktiv', 'on') -%}
+        {%- set defrost_on = is_state('binary_sensor.' ~ p ~ '_avfrostning', 'on') -%}
+        {%- set boost_on = is_state('binary_sensor.' ~ p ~ '_extra_varmvatten_aktiv', 'on') -%}
+        {%- if defrost_on or 'avfrost' in raw|lower -%}
+          {%- set status = 'Avfrostning' -%}
+        {%- elif 'varmvatten' in raw|lower and 'elpatron' in raw|lower -%}
+          {%- set status = 'Varmvatten (Elpatron)' -%}
+        {%- elif 'elpatron' in raw|lower -%}
+          {%- set status = 'Elpatron' -%}
+        {%- elif 'varmvatten' in raw|lower and aux_on -%}
+          {%- set status = 'Varmvatten + Elpatron' -%}
+        {%- elif 'varmvatten' in raw|lower and boost_on -%}
+          {%- set status = 'Extra varmvatten' -%}
+        {%- elif 'varmvatten' in raw|lower -%}
+          {%- set status = 'Varmvatten' -%}
+        {%- elif ('värme' in raw|lower or 'varme' in raw|lower) and aux_on -%}
+          {%- set status = 'Golvvärme + Elpatron' -%}
+        {%- elif 'värme' in raw|lower or 'varme' in raw|lower -%}
+          {%- set status = 'Golvvärme' -%}
+        {%- elif 'standby' in raw|lower -%}
+          {%- set status = 'Vila' -%}
+        {%- else -%}
+          {%- set status = raw -%}
+        {%- endif -%}
+        {%- if trigger.id == 'alarm' -%}
+          {%- set reason = 'Driftlarm eller digital larmingång aktiv' -%}
+        {%- elif trigger.id == 'filter_alarm' -%}
+          {%- set reason = 'Filterlarm aktivt - byt eller rengör filtret' -%}
+        {%- elif trigger.id == 'filter_soon' -%}
+          {%- set reason = 'Under 14 dagar kvar till filterbyte' -%}
+        {%- elif trigger.id == 'aux_heat' -%}
+          {%- set reason = 'Elpatron har gått in (' ~ f0(states('sensor.' ~ p ~ '_tillskottsel')) ~ ' W)' -%}
+        {%- elif trigger.id == 'defrost_long' -%}
+          {%- set reason = 'Avfrostning har pågått i över 20 min' -%}
+        {%- elif trigger.id == 'fan_stop' -%}
+          {%- set reason = 'Fläkthastighet under 10 % i över 5 min' -%}
+        {%- elif trigger.id == 'low_hw' -%}
+          {%- set reason = 'Varmvatten under 42 °C i över 30 min' -%}
+        {%- elif trigger.id == 'offline' -%}
+          {%- set reason = 'Ingen kontakt med ESPHome på 10 min' -%}
+        {%- else -%}
+          {%- set reason = 'Okänd avvikelse' -%}
+        {%- endif -%}
+        Orsak: {{ reason }}
+        Läge: {{ status }}
+        Framledning: {{ f1(states('sensor.' ~ p ~ '_framledning')) }} °C (börv {{ f1(states('sensor.' ~ p ~ '_framledning_borvarde')) }} °C)
+        Inne: {{ f1(states('sensor.' ~ p ~ '_innetemperatur')) }} °C (börv {{ f1(states('sensor.' ~ p ~ '_innetemperatur_borvarde')) }} °C)
+        Varmvatten: {{ f1(states('sensor.' ~ p ~ '_varmvatten')) }} °C (börv {{ f1(states('sensor.' ~ p ~ '_varmvatten_borvarde')) }} °C)
+        Effekt: {{ f0(states('sensor.' ~ p ~ '_varmepumpseffekt')) }} W | Elpatron: {{ f0(states('sensor.' ~ p ~ '_tillskottsel')) }} W | COP: {{ f2(states('sensor.' ~ p ~ '_cop')) }}
+        Fläkt: {{ f0(states('sensor.' ~ p ~ '_flakthastighet')) }} % | Filter: {{ states('sensor.' ~ p ~ '_filterstatus') }} ({{ f0(states('sensor.' ~ p ~ '_filterbyte_dagar')) }} d)

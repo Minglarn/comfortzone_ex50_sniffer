@@ -1,0 +1,90 @@
+# Version: v2026.12.23.01
+alias: ComfortZone EX50 - Nytt driftläge
+description: Skickar notis till din telefon när värmepumpen byter driftläge (separat från avvikelselarm så den enkelt kan slås av/på).
+mode: queued
+max: 5
+triggers:
+  - trigger: state
+    entity_id: sensor.comfortzone_ex50_driftlage
+    not_from:
+      - unknown
+      - unavailable
+    not_to:
+      - unknown
+      - unavailable
+    for:
+      seconds: 15
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none
+         and trigger.to_state is not none
+         and trigger.from_state.state != trigger.to_state.state }}
+actions:
+  - action: notify.send_message
+    metadata: {}
+    target:
+      entity_id: notify.mobile_app_din_telefon
+    data:
+      title: >-
+        {%- set p = 'comfortzone_ex50' -%}
+        {%- set raw = trigger.to_state.state -%}
+        {%- set low = raw | lower -%}
+        {%- set aux_on = is_state('binary_sensor.' ~ p ~ '_elpatron_aktiv', 'on') -%}
+        {%- set boost_on = is_state('binary_sensor.' ~ p ~ '_extra_varmvatten_aktiv', 'on') -%}
+        {%- if 'avfrost' in low -%}
+          {%- set label = 'Avfrostning' -%}
+        {%- elif ('värme' in low or 'varme' in low) and 'varmvatten' in low -%}
+          {%- set label = 'Golv & VV + Elpatron' if aux_on else 'Golv & Varmvatten' -%}
+        {%- elif 'varmvatten' in low and 'elpatron' in low -%}
+          {%- set label = 'Varmvatten (Elpatron)' -%}
+        {%- elif 'elpatron' in low -%}
+          {%- set label = 'Golvvärme (Elpatron)' -%}
+        {%- elif 'varmvatten' in low and aux_on -%}
+          {%- set label = 'Varmvatten + Elpatron' -%}
+        {%- elif 'varmvatten' in low and boost_on -%}
+          {%- set label = 'Extra varmvatten' -%}
+        {%- elif 'varmvatten' in low -%}
+          {%- set label = 'Varmvatten' -%}
+        {%- elif ('värme' in low or 'varme' in low) and aux_on -%}
+          {%- set label = 'Golvvärme + Elpatron' -%}
+        {%- elif 'värme' in low or 'varme' in low -%}
+          {%- set label = 'Golvvärme' -%}
+        {%- elif 'standby' in low or 'vila' in low -%}
+          {%- set label = 'Viloläge' -%}
+        {%- else -%}
+          {%- set label = raw -%}
+        {%- endif -%}
+        EX50: {{ label }}
+      message: |-
+        {%- macro f1(v) -%}{{ '%.1f' % (v | float) if is_number(v) else '--' }}{%- endmacro -%}
+        {%- macro f2(v) -%}{{ '%.2f' % (v | float) if is_number(v) else '--' }}{%- endmacro -%}
+        {%- macro f0(v) -%}{{ (v | float | round(0) | int) if is_number(v) else '--' }}{%- endmacro -%}
+        {%- macro fmt_mode(raw) -%}
+          {%- set low = raw | lower -%}
+          {%- if 'avfrost' in low -%}
+            Avfrostning
+          {%- elif ('värme' in low or 'varme' in low) and 'varmvatten' in low -%}
+            Golv & Varmvatten
+          {%- elif 'varmvatten' in low and 'elpatron' in low -%}
+            Varmvatten (Elpatron)
+          {%- elif 'elpatron' in low -%}
+            Golvvärme (Elpatron)
+          {%- elif 'varmvatten' in low -%}
+            Varmvatten
+          {%- elif 'värme' in low or 'varme' in low -%}
+            Golvvärme
+          {%- elif 'standby' in low or 'vila' in low -%}
+            Viloläge
+          {%- else -%}
+            {{ raw }}
+          {%- endif -%}
+        {%- endmacro -%}
+        {%- set p = 'comfortzone_ex50' -%}
+        {%- set aux_w = states('sensor.' ~ p ~ '_tillskottsel') -%}
+        Från: {{ fmt_mode(trigger.from_state.state) }}
+        Inne {{ f1(states('sensor.' ~ p ~ '_innetemperatur')) }} °C · Ute {{ f1(states('sensor.' ~ p ~ '_utetemperatur')) }} °C · VV {{ f1(states('sensor.' ~ p ~ '_varmvatten')) }} °C
+        Fram {{ f1(states('sensor.' ~ p ~ '_framledning')) }} °C · {{ f0(states('sensor.' ~ p ~ '_kompressor')) }} Hz · COP {{ f2(states('sensor.' ~ p ~ '_cop')) }}
+        {%- if is_number(aux_w) and (aux_w | float) > 0 %}
+        Elpatron: {{ f0(aux_w) }} W
+        {%- endif -%}

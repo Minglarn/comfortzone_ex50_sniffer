@@ -1,0 +1,2364 @@
+# Board: Generic ESP32-S3 Board (Generic)
+# Definition: definitions/boards/generic-esp32s3/manifest.yaml
+# Version: v2026.12.23.01
+
+esphome:
+  name: comfortzone-ex50
+  friendly_name: comfortzone-ex50
+  project:
+    name: "comfortzone.ex50_sniffer"
+    version: "2026.12.23.01"
+
+esp32:
+  variant: esp32s3
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+    
+logger:
+  baud_rate: 0
+  
+api:
+  encryption:
+    key: !secret api_encryption_key
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  ap:
+    ssid: comfortzone-ex5 Fallback Hotspot
+    password: !secret ap_password
+
+web_server:
+  port: 80
+  version: 3
+  local: true
+
+    
+captive_portal:
+
+# --- Waveshare RS-485 ---
+
+uart:
+  id: cz_uart
+  tx_pin: GPIO17
+  rx_pin: GPIO18
+  flow_control_pin: GPIO21
+  baud_rate: 19200
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 1024
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Europe/Stockholm
+
+globals:
+  - id: cz_hp_addr
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: cz_proto_id
+    type: uint16_t
+    restore_value: false
+    initial_value: '0'
+  - id: cz_addr_learned
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_filter_days
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_dhw_boost
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_valve_hw
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_alarm_mask
+    type: uint8_t
+    restore_value: false
+    initial_value: '0x0D'
+  - id: cz_io_flags
+    type: uint8_t
+    restore_value: false
+    initial_value: '0x01'
+  - id: cz_rx_buf
+    type: std::vector<uint8_t>
+    restore_value: false
+  - id: cz_last_rx_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: cz_poll_te_pending
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_poll_filter_pending
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_poll_energy_pending
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_has_data
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_has_te_block
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_outdoor
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_indoor
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_supply
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_supply_target
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_return
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_hw
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_hw_target
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_hot_gas
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_exchanger_out
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_room_target
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_evap
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_extract
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_comp_hz
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_heat_w
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_aux_w
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_comp_input_w
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_fan_pct
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_energy_comp_kwh
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_energy_aux_kwh
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_energy_hw_kwh
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_runtime_comp_h
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_runtime_total_h
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_pending_alarm
+    type: uint16_t
+    restore_value: false
+    initial_value: '0'
+  - id: cz_ack_alarm
+    type: uint16_t
+    restore_value: false
+    initial_value: '0'
+  - id: cz_filter_alarm
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_general_alarm
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_hw_priority
+    type: uint8_t
+    restore_value: false
+    initial_value: '0'
+  - id: cz_alarm
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_heating_curve
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_fw_major
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_fw_minor
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_fw_patch
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_fw_hw
+    type: uint8_t
+    restore_value: false
+    initial_value: '0'
+  - id: cz_hw_state_valid
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_comp_activity
+    type: uint8_t
+    restore_value: false
+    initial_value: '0'
+  - id: cz_hp_mode_code
+    type: uint8_t
+    restore_value: false
+    initial_value: '0'
+  - id: cz_hw_defrost
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_hw_aux_flag
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_hw_extra_hw_flag
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_hp_year
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_hp_month
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_hp_day
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_hp_hour
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_hp_minute
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_condensing_temp
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_condensing_pressure
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_evap_pressure
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_pressure_ratio
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_exp_valve_target
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_exp_valve_diff
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_comp_target_hz
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_total_heat_w
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_fan_mode
+    type: uint8_t
+    restore_value: false
+    initial_value: '0'
+  - id: cz_holiday_days
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_led_level
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_extra_hw_target
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_extra_hw_time
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: cz_hw_user_target
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_hw_hysteresis
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: cz_auto_dst
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_has_sys_flags
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_cooling_mode
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_has_mode_flags
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_alarm_log_latest
+    type: std::string
+    restore_value: false
+  - id: cz_alarm_log_filter
+    type: std::string
+    restore_value: false
+  - id: cz_alarm_log_history
+    type: std::string
+    restore_value: false
+  - id: cz_write_curve_pending
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: cz_write_curve_u8
+    type: uint8_t
+    restore_value: false
+    initial_value: '27'
+  - id: cz_sim_heating_curve
+    type: float
+    restore_value: false
+    initial_value: '2.7'
+
+switch:
+  - platform: template
+    name: "Aktiv givarpolling"
+    id: active_poll
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: template
+    name: "Simuleringsläge"
+    id: sim_mode
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: template
+    name: "RS485 Sniffer"
+    id: rs485_sniffer
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: template
+    name: "Tillåt styrning (EX50)"
+    id: allow_write
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+button:
+  - platform: template
+    name: "Uppdatera filterdagar"
+    id: ex50_refresh_filter
+    on_press:
+      - lambda: |-
+          id(cz_poll_filter_pending) = true;
+
+  - platform: template
+    name: "Uppdatera energi & drifttid"
+    id: ex50_refresh_energy
+    on_press:
+      - lambda: |-
+          id(cz_poll_energy_pending) = true;
+
+number:
+  - platform: template
+    name: "Värmekurva styrning"
+    id: ex50_heating_curve_ctrl
+    min_value: 1.0
+    max_value: 8.0
+    step: 0.1
+    mode: box
+    optimistic: false
+    restore_value: false
+    set_action:
+      - lambda: |-
+          if (std::isnan(x) || x < 1.0f || x > 8.0f) {
+            ESP_LOGW("CZ", "Ogiltig varmekurva %.2f (tillatet 1.0-8.0)", x);
+            float cur = id(sim_mode).state ? id(cz_sim_heating_curve) : id(cz_heating_curve);
+            if (!std::isnan(cur)) id(ex50_heating_curve_ctrl).publish_state(cur);
+            return;
+          }
+          uint8_t val_u8 = (uint8_t)roundf(x * 10.0f);
+          float rounded = val_u8 / 10.0f;
+          if (id(sim_mode).state) {
+            id(cz_sim_heating_curve) = rounded;
+            id(ex50_heating_curve_ctrl).publish_state(rounded);
+            ESP_LOGI("CZ", "Simulerad skrivning: Varmekurva -> %.1f", rounded);
+            return;
+          }
+          if (!id(allow_write).state) {
+            ESP_LOGW("CZ", "Skrivning blockerad: aktivera 'Tillat styrning (EX50)' for att andra varmekurva");
+            if (!std::isnan(id(cz_heating_curve))) {
+              id(ex50_heating_curve_ctrl).publish_state(id(cz_heating_curve));
+            }
+            return;
+          }
+          if (!id(cz_addr_learned)) {
+            ESP_LOGW("CZ", "Kan inte skriva varmekurva: EX50 bussadress ej inlard annu");
+            if (!std::isnan(id(cz_heating_curve))) {
+              id(ex50_heating_curve_ctrl).publish_state(id(cz_heating_curve));
+            }
+            return;
+          }
+          if (id(cz_proto_id) != 0x0B09) {
+            ESP_LOGW("CZ", "Kan inte skriva varmekurva: protokoll 0x%04X ej verifierat for skrivning (kraver 0x0B09)",
+                     (unsigned)id(cz_proto_id));
+            if (!std::isnan(id(cz_heating_curve))) {
+              id(ex50_heating_curve_ctrl).publish_state(id(cz_heating_curve));
+            }
+            return;
+          }
+          id(cz_write_curve_u8) = val_u8;
+          id(cz_write_curve_pending) = true;
+          ESP_LOGI("CZ", "Koade skrivning: Varmekurva -> %.1f (REG=00_A7_02 val=0x%02X)",
+                   rounded, (unsigned)val_u8);
+
+sensor:
+  - platform: template
+    name: "Filterbyte (dagar)"
+    id: ex50_filter_days
+    unit_of_measurement: "d"
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - or:
+          - delta: 1.0
+          - heartbeat: 300s
+            
+  - platform: template
+    name: "Larmbitmask"
+    id: ex50_alarm_mask
+    accuracy_decimals: 0
+    filters:
+      - or:
+          - delta: 1.0
+          - heartbeat: 60s
+            
+  - platform: template
+    name: "Utetemperatur"
+    id: ex50_outdoor_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Innetemperatur"
+    id: ex50_indoor_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Framledning"
+    id: ex50_supply_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Framledning börvärde"
+    id: ex50_supply_target
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Retur"
+    id: ex50_return_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Delta-T"
+    id: ex50_delta_t
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Varmvatten"
+    id: ex50_hot_water_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Frånluft"
+    id: ex50_exhaust_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Avluft"
+    id: ex50_extract_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Förångare"
+    id: ex50_evap_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Kompressor"
+    id: ex50_compressor_hz
+    unit_of_measurement: "Hz"
+    device_class: frequency
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Värmepumpseffekt"
+    id: ex50_heat_power_w
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - or:
+          - delta: 5.0
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Tillskottsel"
+    id: ex50_aux_power_w
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - or:
+          - delta: 10.0
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Fläkthastighet"
+    id: ex50_fan_speed
+    unit_of_measurement: "%"
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - or:
+          - delta: 1.0
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Hetgas"
+    id: ex50_hot_gas_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Värmeväxlare ut"
+    id: ex50_exchanger_out_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Innetemperatur börvärde"
+    id: ex50_room_target
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Varmvatten börvärde"
+    id: ex50_hot_water_target
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Kompressor ineffekt"
+    id: ex50_comp_input_power_w
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - or:
+          - delta: 5.0
+          - heartbeat: 60s
+
+  - platform: template
+    name: "COP"
+    id: ex50_cop
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Energi kompressor"
+    id: ex50_energy_comp_kwh
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Energi elpatron"
+    id: ex50_energy_aux_kwh
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Energi varmvatten"
+    id: ex50_energy_hw_kwh
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Drifttid kompressor"
+    id: ex50_runtime_comp_h
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Drifttid total"
+    id: ex50_runtime_total_h
+    unit_of_measurement: "h"
+    device_class: duration
+    state_class: total_increasing
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Värmekurva"
+    id: ex50_heating_curve
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Kondenseringstemperatur"
+    id: ex50_condensing_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Kondenseringstryck"
+    id: ex50_condensing_pressure
+    unit_of_measurement: "bar"
+    device_class: pressure
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Förångningstryck"
+    id: ex50_evap_pressure
+    unit_of_measurement: "bar"
+    device_class: pressure
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Tryckförhållande"
+    id: ex50_pressure_ratio
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Expansionsventil börvärde"
+    id: ex50_exp_valve_target
+    unit_of_measurement: "K"
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Expansionsventil överhettning"
+    id: ex50_exp_valve_diff
+    unit_of_measurement: "K"
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Kompressor börfrekvens"
+    id: ex50_comp_target_hz
+    unit_of_measurement: "Hz"
+    device_class: frequency
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Total värmeeffekt"
+    id: ex50_total_heat_power_w
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - or:
+          - delta: 5.0
+          - heartbeat: 60s
+
+  - platform: template
+    name: "Semesterdagar"
+    id: ex50_holiday_days
+    unit_of_measurement: "d"
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - or:
+          - delta: 1.0
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Panel LED-ljusstyrka"
+    id: ex50_led_level
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    filters:
+      - or:
+          - delta: 1.0
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Extra varmvatten börvärde"
+    id: ex50_extra_hw_target
+    unit_of_measurement: "°C"
+    device_class: temperature
+    entity_category: diagnostic
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Extra varmvatten tid"
+    id: ex50_extra_hw_time
+    unit_of_measurement: "min"
+    device_class: duration
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    filters:
+      - or:
+          - delta: 1.0
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Varmvatten användarbörvärde"
+    id: ex50_hw_user_target
+    unit_of_measurement: "°C"
+    device_class: temperature
+    entity_category: diagnostic
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 300s
+
+  - platform: template
+    name: "Varmvatten hysteres"
+    id: ex50_hw_hysteresis
+    unit_of_measurement: "°C"
+    entity_category: diagnostic
+    accuracy_decimals: 1
+    filters:
+      - or:
+          - delta: 0.05
+          - heartbeat: 300s
+
+binary_sensor:
+  - platform: template
+    name: "Växelventil varmvatten"
+    id: ex50_valve_hw
+  - platform: template
+    name: "Extra varmvatten aktiv"
+    id: ex50_dhw_boost
+    
+  - platform: template
+    name: "Kompressor aktiv"
+    id: ex50_compressor_running
+    device_class: running
+
+  - platform: template
+    name: "Elpatron aktiv"
+    id: ex50_aux_heating
+    device_class: heat
+
+  - platform: template
+    name: "Avfrostning"
+    id: ex50_defrosting
+
+  - platform: template
+    name: "Larm"
+    id: ex50_alarm
+    device_class: problem
+
+  - platform: template
+    name: "Filterlarm"
+    id: ex50_filter_alarm
+    device_class: problem
+
+  - platform: template
+    name: "Driftlarm"
+    id: ex50_general_alarm
+    device_class: problem
+
+  - platform: template
+    name: "Automatisk sommartid"
+    id: ex50_auto_dst
+    entity_category: diagnostic
+
+  - platform: template
+    name: "Kylläge"
+    id: ex50_cooling_mode
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: template
+    name: "Driftläge"
+    id: ex50_mode
+
+  - platform: template
+    name: "Filterstatus"
+    id: ex50_filter_status
+
+  - platform: template
+    name: "Varmvattenprioritet"
+    id: ex50_hw_priority
+
+  - platform: template
+    name: "EX50 Firmware"
+    id: ex50_fw_version
+    entity_category: diagnostic
+
+  - platform: template
+    name: "EX50 Protokoll"
+    id: ex50_proto_version
+    entity_category: diagnostic
+
+  - platform: version
+    name: "ESPHome Version"
+    id: esphome_fw_version
+    entity_category: diagnostic
+
+  - platform: template
+    name: "Kompressorstatus"
+    id: ex50_comp_status
+
+  - platform: template
+    name: "Fläktläge"
+    id: ex50_fan_mode
+
+  - platform: template
+    name: "EX50 Klocka"
+    id: ex50_clock
+    entity_category: diagnostic
+
+  - platform: template
+    name: "Senaste larmlogg"
+    id: ex50_last_alarm_log
+
+  - platform: template
+    name: "Senaste filterbyte"
+    id: ex50_last_filter_reset
+
+  - platform: template
+    name: "Larmlogg historik"
+    id: ex50_alarm_log_history
+    entity_category: diagnostic
+
+interval:
+  - interval: 10ms
+    then:
+      - lambda: |-
+          auto &buf = id(cz_rx_buf);
+          uint8_t byte;
+          bool got_bytes = false;
+          while (id(cz_uart).available()) {
+            id(cz_uart).read_byte(&byte);
+            buf.push_back(byte);
+            got_bytes = true;
+          }
+          if (got_bytes) {
+            id(cz_last_rx_ms) = millis();
+          }
+
+          if (buf.size() > 2048) {
+            buf.erase(buf.begin(), buf.end() - 512);
+          }
+
+          auto read_i16 = [](const std::vector<uint8_t> &b, size_t idx) -> int16_t {
+            return (int16_t)((uint16_t)b[idx] | ((uint16_t)b[idx + 1] << 8));
+          };
+
+          auto read_u16 = [](const std::vector<uint8_t> &b, size_t idx) -> uint16_t {
+            return (uint16_t)((uint16_t)b[idx] | ((uint16_t)b[idx + 1] << 8));
+          };
+
+          auto read_u32 = [](const std::vector<uint8_t> &b, size_t idx) -> uint32_t {
+            return (uint32_t)b[idx] |
+                   ((uint32_t)b[idx + 1] << 8) |
+                   ((uint32_t)b[idx + 2] << 16) |
+                   ((uint32_t)b[idx + 3] << 24);
+          };
+
+          auto crc8_maxim = [](const uint8_t *data, size_t len) -> uint8_t {
+            uint8_t crc = 0x00;
+            for (size_t k = 0; k < len; k++) {
+              crc ^= data[k];
+              for (int b = 0; b < 8; b++) {
+                crc = (crc & 0x01) ? (uint8_t)((crc >> 1) ^ 0x8C) : (uint8_t)(crc >> 1);
+              }
+            }
+            return crc;
+          };
+
+          static uint32_t last_sniff_ms = 0;
+          static std::vector<uint32_t> seen_keys;
+          static std::vector<uint32_t> seen_hashes;
+          if (!id(rs485_sniffer).state && !seen_keys.empty()) {
+            seen_keys.clear();
+            seen_hashes.clear();
+          }
+
+          static uint8_t tx_job = 0;        // 0=none, 1=filter(00_39_04), 2=energy(05_28_00), 3=te(01_04_00), 4=write_curve(00_A7_02)
+          static uint8_t tx_attempts = 0;
+          static uint8_t tx_write_u8 = 0;
+          static uint32_t tx_sent_ms = 0;
+          static uint32_t last_tx_done_ms = 0;
+          static bool has_tx_done = false;
+          auto clear_tx_pending = [&](uint8_t job) {
+            if (job == 1) id(cz_poll_filter_pending) = false;
+            else if (job == 2) id(cz_poll_energy_pending) = false;
+            else if (job == 3) id(cz_poll_te_pending) = false;
+            else if (job == 4) id(cz_write_curve_pending) = false;
+          };
+
+          static uint8_t alarm_buf[421] = {0};
+          static bool alarm_cov[421] = {false};
+          static uint32_t alarm_last_hash = 0;
+
+          bool completed_panel_reply = false;
+          size_t i = 0;
+          while (i + 22 <= buf.size()) {
+            // Generisk header-matchning:
+            //  - Svar till panel: destination "ADDR" (41 44 44 52) + CRC-8/Maxim (07 8A)
+            //  - Svar till ESP32: destination "ESP1" (45 53 50 31) + CRC-8/Maxim (69 E4)
+            //  - Skrivkommando till värmepump: cmd 'W' (0x57), registerprefix 01 02 03 04 + giltig CRC8(dest) och CRC8(~dest)
+            bool is_to_panel = (
+              buf[i] == 0x41 && buf[i + 1] == 0x44 && buf[i + 2] == 0x44 && buf[i + 3] == 0x52 &&
+              buf[i + 4] == 0x07 && buf[i + 5] == 0x8A
+            );
+            bool is_to_esp = (
+              buf[i] == 0x45 && buf[i + 1] == 0x53 && buf[i + 2] == 0x50 && buf[i + 3] == 0x31 &&
+              buf[i + 4] == 0x69 && buf[i + 5] == 0xE4
+            );
+            bool is_from_hp = (
+              (is_to_panel || is_to_esp) &&
+              (buf[i + 11] == 0x72 || buf[i + 11] == 0x77) &&
+              buf[i + 12] == 0x01 && buf[i + 13] == 0x02 && buf[i + 14] == 0x03 && buf[i + 15] == 0x04
+            );
+            bool is_write_to_hp = false;
+            if (!is_from_hp &&
+                buf[i + 11] == 0x57 &&
+                buf[i + 12] == 0x01 && buf[i + 13] == 0x02 && buf[i + 14] == 0x03 && buf[i + 15] == 0x04 &&
+                crc8_maxim(buf.data() + i, 4) == buf[i + 4]) {
+              uint8_t dc[4] = {
+                (uint8_t)(buf[i] ^ 0xFF),
+                (uint8_t)(buf[i + 1] ^ 0xFF),
+                (uint8_t)(buf[i + 2] ^ 0xFF),
+                (uint8_t)(buf[i + 3] ^ 0xFF)
+              };
+              is_write_to_hp = (crc8_maxim(dc, 4) == buf[i + 5]);
+            }
+
+            if (is_from_hp || is_write_to_hp) {
+
+              uint8_t frame_len = buf[i + 10];
+              if (frame_len < 22 || frame_len > 250) {
+                i++;
+                continue;
+              }
+              if (i + frame_len > buf.size()) {
+                break;
+              }
+
+              uint8_t expected_crc = crc8_maxim(buf.data() + i, frame_len - 1);
+              uint8_t actual_crc = buf[i + frame_len - 1];
+              if (expected_crc != actual_crc) {
+                ESP_LOGD("CZ", "CRC-fel i ram (len=0x%02X, ber=0x%02X, fick=0x%02X)", frame_len, expected_crc, actual_crc);
+                i++;
+                continue;
+              }
+
+              uint16_t frame_proto = ((uint16_t)buf[i + 16] << 8) | (uint16_t)buf[i + 17];
+              uint8_t reg0 = buf[i + 18];
+              uint8_t reg1 = buf[i + 19];
+              uint8_t reg2 = buf[i + 20];
+              size_t p = i + 21;
+              size_t payload_len = (frame_len > 22) ? (frame_len - 22) : 0;
+
+              // Panel -> Värmepump skrivkommando ('W' / 0x57): loggas alltid direkt utan throttle
+              if (is_write_to_hp) {
+                if (id(rs485_sniffer).state) {
+                  char tmp[8];
+                  std::string hex;
+                  hex.reserve(payload_len * 3 + 1);
+                  for (size_t k = 0; k < payload_len; k++) {
+                    snprintf(tmp, sizeof(tmp), "%02X ", buf[p + k]);
+                    hex += tmp;
+                  }
+                  char summary[48] = "";
+                  if (payload_len == 1) {
+                    snprintf(summary, sizeof(summary), "(u8=%u)", (unsigned)buf[p]);
+                  } else if (payload_len == 2) {
+                    snprintf(summary, sizeof(summary), "(u16=%u i16=%d)",
+                             (unsigned)read_u16(buf, p), (int)read_i16(buf, p));
+                  }
+                  ESP_LOGI("SNIFF", "[WRITE-CMD] PROTO=%04X REG=%02X_%02X_%02X LEN=0x%02X (%dB) | %s%s",
+                           frame_proto, reg0, reg1, reg2, frame_len, (int)payload_len, hex.c_str(), summary);
+                }
+                i += frame_len;
+                continue;
+              }
+
+              // Värmepump -> Panel/ESP skrivkvittens ('w' / 0x77): loggas alltid direkt utan throttle
+              if (buf[i + 11] == 0x77) {
+                if (is_to_panel) {
+                  completed_panel_reply = true;
+                }
+                if (is_to_esp && tx_job == 4 &&
+                    reg0 == 0x00 && reg1 == 0xA7 && reg2 == 0x02 && payload_len >= 1) {
+                  uint8_t echoed = buf[p];
+                  float confirmed = echoed / 10.0f;
+                  if (confirmed >= 0.5f && confirmed <= 15.0f) {
+                    id(cz_heating_curve) = confirmed;
+                    id(cz_has_data) = true;
+                    id(ex50_heating_curve_ctrl).publish_state(confirmed);
+                    id(ex50_heating_curve).publish_state(confirmed);
+                  }
+                  if (echoed == tx_write_u8) {
+                    ESP_LOGI("CZ", "Varmekurva skriven och bekraftad: %.1f (0x%02X) pa forsok %u (%ums)",
+                             confirmed, (unsigned)echoed, (unsigned)tx_attempts, (unsigned)(millis() - tx_sent_ms));
+                  } else {
+                    ESP_LOGW("CZ", "Varmekurva svarade med annat varde: skickade 0x%02X, fick 0x%02X (%.1f)",
+                             (unsigned)tx_write_u8, (unsigned)echoed, confirmed);
+                  }
+                  if (id(cz_write_curve_u8) == tx_write_u8) {
+                    id(cz_write_curve_pending) = false;
+                  }
+                  tx_job = 0;
+                  tx_attempts = 0;
+                  last_tx_done_ms = millis();
+                  has_tx_done = true;
+                }
+                if (id(rs485_sniffer).state) {
+                  char tmp[8];
+                  std::string hex;
+                  hex.reserve(payload_len * 3 + 1);
+                  for (size_t k = 0; k < payload_len; k++) {
+                    snprintf(tmp, sizeof(tmp), "%02X ", buf[p + k]);
+                    hex += tmp;
+                  }
+                  ESP_LOGI("SNIFF", "[WRITE-ACK] PROTO=%04X REG=%02X_%02X_%02X LEN=0x%02X (%dB) | %s",
+                           frame_proto, reg0, reg1, reg2, frame_len, (int)payload_len, hex.c_str());
+                }
+                i += frame_len;
+                continue;
+              }
+
+              if (is_to_panel) {
+                completed_panel_reply = true;
+              }
+
+              // Bekräfta svar på vår egen TX-förfrågan ("ESP1")
+              if (is_to_esp && tx_job != 0) {
+                bool matched_job = (
+                  (tx_job == 1 && reg0 == 0x00 && reg1 == 0x39 && reg2 == 0x04) ||
+                  (tx_job == 2 && reg0 == 0x05 && reg1 == 0x28 && reg2 == 0x00) ||
+                  (tx_job == 3 && reg0 == 0x01 && reg1 == 0x04 && reg2 == 0x00)
+                );
+                if (matched_job) {
+                  ESP_LOGI("CZ", "TX-svar mottaget REG=%02X_%02X_%02X LEN=0x%02X (%dB) pa forsok %u (%ums)",
+                           reg0, reg1, reg2, frame_len, (int)payload_len,
+                           (unsigned)tx_attempts, (unsigned)(millis() - tx_sent_ms));
+                  clear_tx_pending(tx_job);
+                  tx_job = 0;
+                  tx_attempts = 0;
+                  last_tx_done_ms = millis();
+                  has_tx_done = true;
+                }
+              }
+
+              // Auto-lär värmepumpens adress och protokoll-ID från första giltiga läsramen
+              if (!id(cz_addr_learned)) {
+                uint32_t learned_addr = ((uint32_t)buf[i + 6] << 24) |
+                                        ((uint32_t)buf[i + 7] << 16) |
+                                        ((uint32_t)buf[i + 8] << 8) |
+                                        (uint32_t)buf[i + 9];
+                id(cz_hp_addr) = learned_addr;
+                id(cz_proto_id) = frame_proto;
+                id(cz_addr_learned) = true;
+                ESP_LOGI("CZ", "Larde bussadress=%08X proto=%04X", learned_addr, frame_proto);
+              }
+
+              if (id(rs485_sniffer).state) {
+                uint32_t key = ((uint32_t)reg0 << 24) | ((uint32_t)reg1 << 16) | ((uint32_t)reg2 << 8) | frame_len;
+
+                uint32_t h = 2166136261u;
+                for (size_t k = 0; k < payload_len; k++) {
+                  h ^= buf[p + k];
+                  h *= 16777619u;
+                }
+
+                int idx = -1;
+                for (size_t s = 0; s < seen_keys.size(); s++) {
+                  if (seen_keys[s] == key) { idx = (int)s; break; }
+                }
+
+                bool is_new_reg = (idx < 0);
+                bool changed = is_new_reg || (seen_hashes[idx] != h);
+
+                if (is_new_reg || (changed && (millis() - last_sniff_ms >= 400))) {
+                  if (is_new_reg) {
+                    if (seen_keys.size() < 256) {
+                      seen_keys.push_back(key);
+                      seen_hashes.push_back(h);
+                    }
+                  } else {
+                    seen_hashes[idx] = h;
+                  }
+                  last_sniff_ms = millis();
+
+                  char tmp[8];
+                  std::string chunk;
+                  chunk.reserve(200);
+                  for (size_t offset = 0; offset < payload_len || (payload_len == 0 && offset == 0); offset += 64) {
+                    chunk.clear();
+                    size_t end = offset + 64;
+                    if (end > payload_len) end = payload_len;
+                    for (size_t k = offset; k < end; k++) {
+                      snprintf(tmp, sizeof(tmp), "%02X ", buf[p + k]);
+                      chunk += tmp;
+                    }
+                    if (offset == 0) {
+                      if (is_new_reg) {
+                        ESP_LOGI("SNIFF", "[NEW] PROTO=%04X REG=%02X_%02X_%02X LEN=0x%02X (%dB) | %s",
+                                 frame_proto, reg0, reg1, reg2, frame_len, (int)payload_len, chunk.c_str());
+                      } else {
+                        ESP_LOGI("SNIFF", "REG=%02X_%02X_%02X LEN=0x%02X (%dB) | %s",
+                                 reg0, reg1, reg2, frame_len, (int)payload_len, chunk.c_str());
+                      }
+                    } else {
+                      ESP_LOGI("SNIFF", "  +%u: %s", (unsigned)offset, chunk.c_str());
+                    }
+                  }
+                }
+              }
+
+              // 1) Ram 01 04 00 (0x84) eller passiv 01 00 00 (0xC8): Komplett givarblock TE0..TE24, klocka, hårdvarustatus & larmbitmasker
+              if ((reg0 == 0x01 && reg1 == 0x04 && reg2 == 0x00 && frame_len == 0x84) ||
+                  (reg0 == 0x01 && reg1 == 0x00 && reg2 == 0x00 && frame_len == 0xC8)) {
+                size_t base = (reg1 == 0x00) ? (p + 4) : p;
+
+                uint8_t hp_hh = buf[base + 0];
+                uint8_t hp_mm = buf[base + 1];
+                uint8_t hp_dd = buf[base + 3];
+                uint8_t hp_mo = buf[base + 4];
+                uint8_t hp_yr = buf[base + 5];
+                if (hp_hh <= 23 && hp_mm <= 59 && hp_dd >= 1 && hp_dd <= 31 && hp_mo >= 1 && hp_mo <= 12 && hp_yr <= 99) {
+                  id(cz_hp_year) = 2000 + (int)hp_yr;
+                  id(cz_hp_month) = (int)hp_mo;
+                  id(cz_hp_day) = (int)hp_dd;
+                  id(cz_hp_hour) = (int)hp_hh;
+                  id(cz_hp_minute) = (int)hp_mm;
+                }
+
+                if (frame_proto != 0x0B07) {
+                  uint8_t st8 = buf[base + 19];
+                  uint8_t st9 = buf[base + 20];
+                  uint8_t gs2 = buf[base + 23];
+                  id(cz_comp_activity) = (uint8_t)((st9 >> 4) & 0x03);
+                  id(cz_hp_mode_code) = (uint8_t)((st9 >> 1) & 0x03);
+                  id(cz_hw_defrost) = (id(cz_comp_activity) == 1) || ((gs2 & 0x0F) == 0x0A);
+                  id(cz_hw_aux_flag) = ((st8 & 0x10) != 0);
+                  id(cz_hw_extra_hw_flag) = ((st8 & 0x03) == 0x03);
+                  id(cz_hw_state_valid) = true;
+                } else {
+                  uint8_t gs0 = buf[base + 21];
+                  uint8_t gs1 = buf[base + 22];
+                  uint8_t gs4 = buf[base + 25];
+                  uint8_t c16 = (uint8_t)((gs1 >> 4) & 0x03);
+                  uint8_t m16 = (uint8_t)((gs1 >> 1) & 0x03);
+                  id(cz_comp_activity) = (c16 == 2) ? 2 : ((c16 == 3) ? 3 : 0);
+                  id(cz_hp_mode_code) = (m16 == 1) ? 1 : ((m16 == 3) ? 2 : 0);
+                  id(cz_hw_defrost) = ((gs4 & 0x04) != 0);
+                  id(cz_hw_aux_flag) = ((gs0 & 0x20) != 0);
+                  id(cz_hw_extra_hw_flag) = false;
+                  id(cz_hw_state_valid) = true;
+                }
+
+                uint16_t pending_alarm = read_u16(buf, base + 29);
+                uint16_t ack_alarm = read_u16(buf, base + 37);
+                uint16_t unack = pending_alarm & (uint16_t)(~ack_alarm);
+                id(cz_pending_alarm) = pending_alarm;
+                id(cz_ack_alarm) = ack_alarm;
+                id(cz_filter_alarm) = ((pending_alarm & 0x0002) != 0);
+                id(cz_general_alarm) = ((unack & (uint16_t)(~0x0002)) != 0);
+
+                float t_out = read_i16(buf, base + 48) / 10.0f;
+                float t_sup = read_i16(buf, base + 50) / 10.0f;
+                float t_ret = read_i16(buf, base + 52) / 10.0f;
+                float t_in  = read_i16(buf, base + 54) / 10.0f;
+                float t_hg  = read_i16(buf, base + 56) / 10.0f;
+                float t_exc = read_i16(buf, base + 58) / 10.0f;
+                float t_eva = read_i16(buf, base + 60) / 10.0f;
+                float t_ext = read_i16(buf, base + 62) / 10.0f;
+                float t_hw  = read_i16(buf, base + 96) / 10.0f;
+
+                if (t_out > -50.0f && t_out < 60.0f)  id(cz_outdoor)       = t_out;
+                if (t_sup > -10.0f && t_sup < 90.0f)  id(cz_supply)        = t_sup;
+                if (t_ret > -10.0f && t_ret < 90.0f)  id(cz_return)        = t_ret;
+                if (t_in  > -10.0f && t_in  < 60.0f)  id(cz_indoor)        = t_in;
+                if (t_hg  > -20.0f && t_hg  < 140.0f) id(cz_hot_gas)       = t_hg;
+                if (t_exc > -20.0f && t_exc < 90.0f)  id(cz_exchanger_out) = t_exc;
+                if (t_eva > -40.0f && t_eva < 60.0f)  id(cz_evap)          = t_eva;
+                if (t_ext > -40.0f && t_ext < 60.0f)  id(cz_extract)       = t_ext;
+                if (t_hw  > -10.0f && t_hw  < 95.0f)  id(cz_hw)            = t_hw;
+
+                id(cz_has_te_block) = true;
+                id(cz_has_data) = true;
+              }
+              // 2) Ram 01 43 01 (0x1C): Digitala larmingångar IN1..IN5 + statusflaggor
+              else if (reg0 == 0x01 && reg1 == 0x43 && reg2 == 0x01 && frame_len == 0x1C) {
+                uint8_t in_mask = buf[p] & 0x1F;
+                uint8_t flags = buf[p + 4];
+                id(cz_alarm_mask) = buf[p];
+                id(cz_io_flags) = flags;
+                id(cz_alarm) = (in_mask != 0x0D);
+                id(cz_dhw_boost) = ((flags & 0x20) != 0);
+              }
+              // 3) Ram 01 F5 01 (0x40): Börvärde, innetemp, fläkthastighet & rumsbörvärde
+              else if (reg0 == 0x01 && reg1 == 0xF5 && reg2 == 0x01 && frame_len == 0x40) {
+                float target   = read_i16(buf, p + 0) / 10.0f;
+                float t_in     = read_i16(buf, p + 12) / 10.0f;
+                float fan      = read_i16(buf, p + 38) / 10.0f;
+                float room_tgt = read_i16(buf, p + 40) / 10.0f;
+
+                if (target >= 10.0f && target <= 70.0f)   id(cz_supply_target) = target;
+                if (!id(cz_has_te_block) && t_in > -10.0f && t_in < 60.0f) {
+                  id(cz_indoor) = t_in;
+                }
+                if (fan >= 0.0f && fan <= 100.0f)         id(cz_fan_pct) = (int)roundf(fan);
+                if (room_tgt >= 10.0f && room_tgt <= 35.0f) id(cz_room_target) = room_tgt;
+
+                id(cz_has_data) = true;
+              }
+              // 4) Ram 01 CC 02 (0xAD) eller passiv backup 01 C4 02 (0xC5): Kylkrets, Hz, effekter, expansionsventil & VV-börvärde
+              else if ((reg0 == 0x01 && reg1 == 0xCC && reg2 == 0x02 && frame_len == 0xAD) ||
+                       (reg0 == 0x01 && reg1 == 0xC4 && reg2 == 0x02 && frame_len == 0xC5)) {
+                size_t base = (reg1 == 0xC4) ? (p + 8) : p;
+                if (base + 151 <= p + payload_len) {
+                  float hw_tgt    = read_i16(buf, base + 0) / 10.0f;
+                  float cond_t    = read_i16(buf, base + 27) / 10.0f;
+                  float cond_p    = read_u16(buf, base + 29) / 10.0f;
+                  float evap_p    = read_u16(buf, base + 31) / 10.0f;
+                  float pratio    = read_u16(buf, base + 33) / 10.0f;
+                  float hz        = read_u16(buf, base + 59) / 10.0f;
+                  float hz_tgt    = read_u16(buf, base + 61) / 10.0f;
+                  uint16_t pwr    = read_u16(buf, base + 101);
+                  uint32_t aux    = read_u32(buf, base + 103);
+                  uint32_t tot_p  = read_u32(buf, base + 107);
+                  uint16_t comp_in = read_u16(buf, base + 115);
+                  float exp_tgt   = read_i16(buf, base + 145) / 10.0f;
+                  float exp_diff  = read_i16(buf, base + 149) / 10.0f;
+
+                  if (hw_tgt >= 30.0f && hw_tgt <= 75.0f)   id(cz_hw_target)           = hw_tgt;
+                  if (cond_t >= -20.0f && cond_t <= 120.0f) id(cz_condensing_temp)     = cond_t;
+                  if (cond_p >= 0.0f && cond_p <= 60.0f)    id(cz_condensing_pressure) = cond_p;
+                  if (evap_p >= 0.0f && evap_p <= 40.0f)    id(cz_evap_pressure)       = evap_p;
+                  if (pratio >= 0.0f && pratio <= 25.0f)    id(cz_pressure_ratio)      = pratio;
+                  if (hz >= 0.0f && hz <= 120.0f)           id(cz_comp_hz)             = hz;
+                  if (hz_tgt >= 0.0f && hz_tgt <= 120.0f)   id(cz_comp_target_hz)      = hz_tgt;
+                  if (pwr <= 15000)                         id(cz_heat_w)              = (int)pwr;
+                  if (aux <= 15000)                         id(cz_aux_w)               = (int)aux;
+                  if (tot_p <= 25000)                       id(cz_total_heat_w)        = (int)tot_p;
+                  if (comp_in <= 10000)                     id(cz_comp_input_w)        = (int)comp_in;
+                  if (exp_tgt >= -10.0f && exp_tgt <= 50.0f)   id(cz_exp_valve_target) = exp_tgt;
+                  if (exp_diff >= -20.0f && exp_diff <= 60.0f) id(cz_exp_valve_diff)   = exp_diff;
+
+                  id(cz_has_data) = true;
+                }
+              }
+              // 5) Filterbyte (dagar) från ram 00 39 04 (16-bitars little-endian)
+              else if (reg0 == 0x00 && reg1 == 0x39 && reg2 == 0x04 && frame_len >= 23) {
+                int days = (frame_len >= 24) ? (int)read_u16(buf, p) : (int)buf[p];
+                if (days >= 0 && days <= 1000) {
+                  id(cz_filter_days) = days;
+                  id(cz_has_data) = true;
+                  if (is_to_esp) {
+                    ESP_LOGI("CZ", "Filterdagar uppdaterat: %d d (REG=00_39_04)", days);
+                  }
+                }
+              }
+              // 6) Passiv backup för filterdagar + fläktläge & extra VV från ram 00 DE 03 (0x8D / 0x91) och 00 29 04 (0xC8)
+              else if (reg0 == 0x00 && reg1 == 0xDE && reg2 == 0x03 && frame_len >= 115) {
+                int days = (int)read_u16(buf, p + 91);
+                if (days >= 0 && days <= 1000) {
+                  id(cz_filter_days) = days;
+                  id(cz_has_data) = true;
+                }
+                float ex_hw_t = read_i16(buf, p + 45) / 10.0f;
+                if (ex_hw_t >= 30.0f && ex_hw_t <= 80.0f) {
+                  id(cz_extra_hw_target) = ex_hw_t;
+                }
+                int ex_hw_min = (int)read_u16(buf, p + 47);
+                if (ex_hw_min >= 0 && ex_hw_min <= 1440) {
+                  id(cz_extra_hw_time) = ex_hw_min;
+                }
+                uint8_t fm = buf[p + 60];
+                if (fm >= 1 && fm <= 3) {
+                  id(cz_fan_mode) = fm;
+                }
+              }
+              else if (reg0 == 0x00 && reg1 == 0x29 && reg2 == 0x04 && frame_len >= 40) {
+                int days = (int)read_u16(buf, p + 16);
+                if (days >= 0 && days <= 1000) {
+                  id(cz_filter_days) = days;
+                  id(cz_has_data) = true;
+                }
+              }
+              // 7) Ram 05 28 00 (0x2E): Ackumulerad energi (kWh) & drifttid (timmar)
+              else if (reg0 == 0x05 && reg1 == 0x28 && reg2 == 0x00 && frame_len == 0x2E) {
+                float e_comp = read_u32(buf, p + 4) / 100.0f;
+                float e_aux  = read_u32(buf, p + 8) / 100.0f;
+                float e_hw   = read_u32(buf, p + 12) / 100.0f;
+                float rt_c   = read_u32(buf, p + 16) / 60.0f;
+                float rt_tot = read_u32(buf, p + 20) / 60.0f;
+
+                if (e_comp >= 0.0f && e_comp <= 1000000.0f) id(cz_energy_comp_kwh) = e_comp;
+                if (e_aux  >= 0.0f && e_aux  <= 1000000.0f) id(cz_energy_aux_kwh)  = e_aux;
+                if (e_hw   >= 0.0f && e_hw   <= 1000000.0f) id(cz_energy_hw_kwh)   = e_hw;
+                if (rt_c   >= 0.0f && rt_c   <= 1000000.0f) id(cz_runtime_comp_h)  = rt_c;
+                if (rt_tot >= 0.0f && rt_tot <= 1000000.0f) id(cz_runtime_total_h) = rt_tot;
+
+                id(cz_has_data) = true;
+              }
+              // 8) Ram 00 00 00 (0x2C / 0xC7): Varmvattenprioritet (0x51=Låg, 0x52=Normal, 0x53=Hög), sommartid & kylläge
+              else if (reg0 == 0x00 && reg1 == 0x00 && reg2 == 0x00 && frame_len >= 38) {
+                uint8_t prio = buf[p + 14];
+                if (prio == 0x51 || prio == 0x52 || prio == 0x53) {
+                  id(cz_hw_priority) = prio;
+                }
+                if (frame_len >= 42) {
+                  uint16_t sys_flags = read_u16(buf, p + 0);
+                  uint16_t mode_flags = read_u16(buf, p + 18);
+                  id(cz_auto_dst) = ((sys_flags & 0x0040) != 0);
+                  id(cz_has_sys_flags) = true;
+                  id(cz_cooling_mode) = ((mode_flags & 0x0400) != 0);
+                  id(cz_has_mode_flags) = true;
+                }
+              }
+              // 9) Värmekurva, LED-ljusstyrka & semesterdagar: ram 00 9F 02 (+0/+5/+8) eller backup 00 14 02 (+139/+144/+147)
+              else if ((reg0 == 0x00 && reg1 == 0x9F && reg2 == 0x02 && frame_len >= 31) ||
+                       (reg0 == 0x00 && reg1 == 0x14 && reg2 == 0x02 && frame_len >= 170)) {
+                size_t base = (reg1 == 0x14) ? (p + 139) : p;
+                uint8_t led = buf[base + 0];
+                uint16_t hol = read_u16(buf, base + 5);
+                float curve = buf[base + 8] / 10.0f;
+                if (led <= 6) {
+                  id(cz_led_level) = (int)led;
+                }
+                if (hol <= 365) {
+                  id(cz_holiday_days) = (int)hol;
+                }
+                if (curve >= 0.5f && curve <= 15.0f) {
+                  id(cz_heating_curve) = curve;
+                  id(cz_has_data) = true;
+                }
+              }
+              // 9a) Direkt lässvar för värmekurva (protokoll 1.8: 00 A7 02, 1B) så ändringar på fysisk panel syns direkt
+              else if (reg0 == 0x00 && reg1 == 0xA7 && reg2 == 0x02 && frame_proto == 0x0B09 && payload_len == 1) {
+                float curve = buf[p] / 10.0f;
+                if (curve >= 0.5f && curve <= 15.0f) {
+                  id(cz_heating_curve) = curve;
+                  id(cz_has_data) = true;
+                }
+              }
+              // 9b) Varmvatten användarbörvärde & hysteres (00 2C 03), samt backup + extra VV & fläktläge (00 78 03)
+              else if (reg0 == 0x00 && reg1 == 0x2C && reg2 == 0x03 && frame_len >= 128) {
+                float hw_usr = read_i16(buf, p + 102) / 10.0f;
+                float hw_hys = read_i16(buf, p + 104) / 10.0f;
+                if (hw_usr >= 30.0f && hw_usr <= 75.0f) id(cz_hw_user_target) = hw_usr;
+                if (hw_hys >= 0.1f && hw_hys <= 20.0f)  id(cz_hw_hysteresis)  = hw_hys;
+              }
+              else if (reg0 == 0x00 && reg1 == 0x78 && reg2 == 0x03 && frame_len >= 185) {
+                float hw_usr = read_i16(buf, p + 26) / 10.0f;
+                float hw_hys = read_i16(buf, p + 28) / 10.0f;
+                float ex_hw_t = read_i16(buf, p + 147) / 10.0f;
+                int ex_hw_min = (int)read_u16(buf, p + 149);
+                uint8_t fm = buf[p + 162];
+                if (hw_usr >= 30.0f && hw_usr <= 75.0f)   id(cz_hw_user_target)  = hw_usr;
+                if (hw_hys >= 0.1f && hw_hys <= 20.0f)    id(cz_hw_hysteresis)   = hw_hys;
+                if (ex_hw_t >= 30.0f && ex_hw_t <= 80.0f) id(cz_extra_hw_target) = ex_hw_t;
+                if (ex_hw_min >= 0 && ex_hw_min <= 1440)  id(cz_extra_hw_time)   = ex_hw_min;
+                if (fm >= 1 && fm <= 3)                   id(cz_fan_mode)        = fm;
+              }
+              // 10) EX50 Firmware & Hardware version (read-only):
+              //     01 B3 04 (+0..3), passiv backup 01 24 04 (+143..146), protokoll 2.50: 01 50 05 (+0..3)
+              else if ((reg0 == 0x01 && reg1 == 0xB3 && reg2 == 0x04 && frame_len >= 26) ||
+                       (reg0 == 0x01 && reg1 == 0x50 && reg2 == 0x05 && frame_len == 0x32) ||
+                       (reg0 == 0x01 && reg1 == 0x24 && reg2 == 0x04 && frame_len >= 169)) {
+                size_t off = (reg1 == 0x24) ? (p + 143) : p;
+                int maj = (int)buf[off];
+                int min = (int)buf[off + 1];
+                int pat = (int)buf[off + 2];
+                uint8_t hwv = buf[off + 3];
+                if (maj >= 1 && maj <= 20 && min <= 99 && pat <= 99) {
+                  id(cz_fw_major) = maj;
+                  id(cz_fw_minor) = min;
+                  id(cz_fw_patch) = pat;
+                  id(cz_fw_hw) = hwv;
+                }
+              }
+              // 11) Bank 3 Larmlogg (ringbuffert 0x0D0B..0x0EAF, 1B next_idx + 30 x 14B poster = 421B)
+              else if (reg0 == 0x03 && payload_len > 0) {
+                uint32_t b3_start = (uint32_t)reg1 | ((uint32_t)reg2 << 8);
+                uint32_t b3_end = b3_start + (uint32_t)payload_len;
+                const uint32_t log_start = 0x0D0B;
+                const uint32_t log_end = 0x0D0B + 421;
+                if (b3_start < log_end && b3_end > log_start) {
+                  uint32_t copy_s = (b3_start > log_start) ? b3_start : log_start;
+                  uint32_t copy_e = (b3_end < log_end) ? b3_end : log_end;
+                  for (uint32_t a = copy_s; a < copy_e; a++) {
+                    alarm_buf[a - log_start] = buf[p + (a - b3_start)];
+                    alarm_cov[a - log_start] = true;
+                  }
+                  int covered = 0;
+                  for (int k = 0; k < 421; k++) {
+                    if (alarm_cov[k]) covered++;
+                  }
+                  if (covered == 421) {
+                    uint32_t ah = 2166136261u;
+                    for (int k = 0; k < 421; k++) {
+                      ah ^= alarm_buf[k];
+                      ah *= 16777619u;
+                    }
+                    if (ah != alarm_last_hash) {
+                      alarm_last_hash = ah;
+                      uint8_t next_idx = (uint8_t)(alarm_buf[0] % 30);
+                      std::string latest_str = "";
+                      std::string filter_reset_str = "";
+                      std::string filter_ack_fallback = "";
+                      std::string hist_str = "";
+                      int hist_count = 0;
+
+                      for (int step = 1; step <= 30; step++) {
+                        int slot = (int)((next_idx + 30 - step) % 30);
+                        const uint8_t *e = alarm_buf + 1 + slot * 14;
+                        uint8_t dd = e[0];
+                        uint8_t mo = e[1];
+                        uint8_t yr = e[2];
+                        uint8_t hh = e[3];
+                        uint8_t mm = e[4];
+                        uint8_t ev = e[6];
+                        uint8_t tp = e[7];
+                        if (dd < 1 || dd > 31 || mo < 1 || mo > 12 || yr > 99 || hh > 23 || mm > 59) {
+                          continue;
+                        }
+                        char ts_buf[20];
+                        snprintf(ts_buf, sizeof(ts_buf), "%04u-%02u-%02u %02u:%02u",
+                                 2000u + (unsigned)yr, (unsigned)mo, (unsigned)dd, (unsigned)hh, (unsigned)mm);
+
+                        if (latest_str.empty()) {
+                          if (tp == 0x00 && ev == 0) {
+                            latest_str = std::string(ts_buf) + " - Systemhändelse / omstart";
+                          } else {
+                            char tp_buf[24];
+                            const char *tp_name = tp_buf;
+                            if (tp == 0x12) tp_name = "Filterbyte";
+                            else if (tp == 0x3D) tp_name = "Kommunikationsfel";
+                            else if (tp == 0x00) tp_name = "Systemhändelse";
+                            else snprintf(tp_buf, sizeof(tp_buf), "Kod 0x%02X", (unsigned)tp);
+
+                            char ev_buf[24];
+                            const char *ev_name = ev_buf;
+                            if (ev == 0) ev_name = "Info";
+                            else if (ev == 1) ev_name = "Larm";
+                            else if (ev == 2) ev_name = "Kvitterat";
+                            else if (ev == 3) ev_name = "Återställt";
+                            else if (ev == 6) ev_name = "Veckotest";
+                            else snprintf(ev_buf, sizeof(ev_buf), "Händelse %u", (unsigned)ev);
+
+                            latest_str = std::string(ts_buf) + " - " + tp_name + " (" + ev_name + ")";
+                          }
+                        }
+
+                        if (tp == 0x12 && ev == 3 && filter_reset_str.empty()) {
+                          filter_reset_str = ts_buf;
+                        } else if (tp == 0x12 && ev == 2 && filter_ack_fallback.empty()) {
+                          filter_ack_fallback = ts_buf;
+                        }
+
+                        if (hist_count < 10) {
+                          char item[32];
+                          int item_len = snprintf(item, sizeof(item), "%s|%u|%02X", ts_buf, (unsigned)ev, (unsigned)tp);
+                          size_t extra = hist_str.empty() ? (size_t)item_len : (size_t)(item_len + 1);
+                          if (item_len > 0 && hist_str.size() + extra <= 245) {
+                            if (!hist_str.empty()) hist_str += ";";
+                            hist_str += item;
+                            hist_count++;
+                          }
+                        }
+                      }
+
+                      if (filter_reset_str.empty() && !filter_ack_fallback.empty()) {
+                        filter_reset_str = filter_ack_fallback;
+                      }
+                      if (!latest_str.empty()) id(cz_alarm_log_latest) = latest_str;
+                      if (!filter_reset_str.empty()) id(cz_alarm_log_filter) = filter_reset_str;
+                      if (!hist_str.empty()) id(cz_alarm_log_history) = hist_str;
+                      ESP_LOGI("CZ", "Larmlogg avkodad (%d poster): %s", hist_count, latest_str.c_str());
+                    }
+                  }
+                }
+              }
+
+              i += frame_len;
+            } else {
+              i++;
+            }
+          }
+
+          if (i > 0) {
+            buf.erase(buf.begin(), buf.begin() + i);
+          }
+
+          auto send_read_req = [&](uint8_t r0, uint8_t r1, uint8_t r2, uint8_t reply_len) {
+            uint32_t hp = id(cz_hp_addr);
+            uint16_t proto = id(cz_proto_id);
+            uint8_t dest[4] = {
+              (uint8_t)(hp >> 24),
+              (uint8_t)(hp >> 16),
+              (uint8_t)(hp >> 8),
+              (uint8_t)(hp & 0xFF)
+            };
+            uint8_t dest_comp[4] = {
+              (uint8_t)(dest[0] ^ 0xFF),
+              (uint8_t)(dest[1] ^ 0xFF),
+              (uint8_t)(dest[2] ^ 0xFF),
+              (uint8_t)(dest[3] ^ 0xFF)
+            };
+            // Egen avsändaradress "ESP1" (45 53 50 31) så panelen ("ADDR") aldrig störs
+            uint8_t req[23] = {
+              dest[0], dest[1], dest[2], dest[3],
+              crc8_maxim(dest, 4),
+              crc8_maxim(dest_comp, 4),
+              0x45, 0x53, 0x50, 0x31,
+              0x17, 0x52,
+              0x01, 0x02, 0x03, 0x04,
+              (uint8_t)(proto >> 8), (uint8_t)(proto & 0xFF),
+              r0, r1, r2,
+              reply_len,
+              0x00
+            };
+            req[22] = crc8_maxim(req, 22);
+            id(cz_uart).write_array(req, 23);
+            id(cz_uart).flush();
+          };
+
+          auto send_write_u8 = [&](uint8_t r0, uint8_t r1, uint8_t r2, uint8_t value) {
+            uint32_t hp = id(cz_hp_addr);
+            uint16_t proto = id(cz_proto_id);
+            uint8_t dest[4] = {
+              (uint8_t)(hp >> 24),
+              (uint8_t)(hp >> 16),
+              (uint8_t)(hp >> 8),
+              (uint8_t)(hp & 0xFF)
+            };
+            uint8_t dest_comp[4] = {
+              (uint8_t)(dest[0] ^ 0xFF),
+              (uint8_t)(dest[1] ^ 0xFF),
+              (uint8_t)(dest[2] ^ 0xFF),
+              (uint8_t)(dest[3] ^ 0xFF)
+            };
+            // W_SMALL_CMD (23B = 0x17, cmd 'W' = 0x57) med egen avsändaradress "ESP1"
+            uint8_t req[23] = {
+              dest[0], dest[1], dest[2], dest[3],
+              crc8_maxim(dest, 4),
+              crc8_maxim(dest_comp, 4),
+              0x45, 0x53, 0x50, 0x31,
+              0x17, 0x57,
+              0x01, 0x02, 0x03, 0x04,
+              (uint8_t)(proto >> 8), (uint8_t)(proto & 0xFF),
+              r0, r1, r2,
+              value,
+              0x00
+            };
+            req[22] = crc8_maxim(req, 22);
+            id(cz_uart).write_array(req, 23);
+            id(cz_uart).flush();
+          };
+
+          if (!id(active_poll).state) {
+            id(cz_poll_te_pending) = false;
+            if (tx_job == 3) {
+              tx_job = 0;
+              tx_attempts = 0;
+            }
+          }
+
+          if (!id(allow_write).state) {
+            id(cz_write_curve_pending) = false;
+            if (tx_job == 4) {
+              tx_job = 0;
+              tx_attempts = 0;
+            }
+          }
+
+          if (!id(sim_mode).state && id(cz_addr_learned)) {
+            uint32_t now_tx = millis();
+
+            if (tx_job != 0 && tx_attempts >= 3 && (now_tx - tx_sent_ms >= 400)) {
+              ESP_LOGW("CZ", "Inget svar pa TX jobb=%u efter 3 forsok (dest=%08X proto=%04X)",
+                       (unsigned)tx_job, (unsigned)id(cz_hp_addr), (unsigned)id(cz_proto_id));
+              if (tx_job == 4 && !std::isnan(id(cz_heating_curve))) {
+                id(ex50_heating_curve_ctrl).publish_state(id(cz_heating_curve));
+              }
+              clear_tx_pending(tx_job);
+              tx_job = 0;
+              tx_attempts = 0;
+              last_tx_done_ms = now_tx;
+              has_tx_done = true;
+            }
+
+            if (tx_job == 0) {
+              if (id(cz_write_curve_pending) && id(allow_write).state && id(cz_proto_id) == 0x0B09 &&
+                  (!has_tx_done || (now_tx - last_tx_done_ms >= 300))) {
+                tx_job = 4;
+                tx_write_u8 = id(cz_write_curve_u8);
+                tx_attempts = 0;
+              } else if (!has_tx_done || (now_tx - last_tx_done_ms >= 1000)) {
+                if (id(cz_poll_filter_pending)) {
+                  tx_job = 1;
+                  tx_attempts = 0;
+                } else if (id(cz_poll_energy_pending)) {
+                  tx_job = 2;
+                  tx_attempts = 0;
+                } else if (id(cz_poll_te_pending) && id(active_poll).state) {
+                  tx_job = 3;
+                  tx_attempts = 0;
+                }
+              }
+            }
+
+            bool attempt_ready = (tx_attempts == 0) || (tx_attempts < 3 && (now_tx - tx_sent_ms >= 400));
+            if (tx_job != 0 && attempt_ready && completed_panel_reply && buf.empty() && !id(cz_uart).available()) {
+              if (tx_job == 4) {
+                send_write_u8(0x00, 0xA7, 0x02, tx_write_u8);
+                tx_attempts++;
+                tx_sent_ms = now_tx;
+                ESP_LOGI("CZ", "Skickade WRITE [%u/3] REG=00_A7_02 val=0x%02X (%.1f) (dest=%08X proto=%04X)",
+                         (unsigned)tx_attempts, (unsigned)tx_write_u8, tx_write_u8 / 10.0f,
+                         (unsigned)id(cz_hp_addr), (unsigned)id(cz_proto_id));
+              } else {
+                uint8_t r0 = 0x00, r1 = 0x39, r2 = 0x04, rlen = 0x02;
+                if (tx_job == 2)      { r0 = 0x05; r1 = 0x28; r2 = 0x00; rlen = 0x18; }
+                else if (tx_job == 3) { r0 = 0x01; r1 = 0x04; r2 = 0x00; rlen = 0x6E; }
+
+                send_read_req(r0, r1, r2, rlen);
+                tx_attempts++;
+                tx_sent_ms = now_tx;
+                ESP_LOGI("CZ", "Skickade TX [%u/3] REG=%02X_%02X_%02X len=0x%02X (dest=%08X proto=%04X)",
+                         (unsigned)tx_attempts, r0, r1, r2, rlen,
+                         (unsigned)id(cz_hp_addr), (unsigned)id(cz_proto_id));
+              }
+            }
+          }
+
+  - interval: 1s
+    then:
+      - lambda: |-
+          static bool first_poll_done = false;
+          static uint32_t last_te_poll_ms = 0;
+          static uint32_t last_energy_poll_ms = 0;
+          static uint32_t last_filter_poll_ms = 0;
+
+          if (id(active_poll).state && !id(sim_mode).state) {
+            uint32_t now_ms = millis();
+            if (!first_poll_done) {
+              id(cz_poll_filter_pending) = true;
+              id(cz_poll_energy_pending) = true;
+              id(cz_poll_te_pending) = true;
+              last_filter_poll_ms = now_ms;
+              last_energy_poll_ms = now_ms;
+              last_te_poll_ms = now_ms;
+              first_poll_done = true;
+            } else {
+              if (now_ms - last_te_poll_ms >= 15000) {
+                id(cz_poll_te_pending) = true;
+                last_te_poll_ms = now_ms;
+              }
+              if (now_ms - last_energy_poll_ms >= 300000) {
+                id(cz_poll_energy_pending) = true;
+                last_energy_poll_ms = now_ms;
+              }
+              if (now_ms - last_filter_poll_ms >= 3600000) {
+                id(cz_poll_filter_pending) = true;
+                last_filter_poll_ms = now_ms;
+              }
+            }
+          } else if (!id(active_poll).state) {
+            first_poll_done = false;
+          }
+
+          float outdoor = NAN, indoor = NAN, supply = NAN, supply_target = NAN;
+          float ret = NAN, hw = NAN, hw_target = NAN, hot_gas = NAN, exchanger_out = NAN;
+          float room_target = NAN, exhaust = NAN, extract = NAN, evap = NAN, comp_hz = NAN;
+          float comp_target_hz = NAN, cond_temp = NAN, cond_press = NAN, evap_press = NAN, press_ratio = NAN;
+          float exp_valve_target = NAN, exp_valve_diff = NAN;
+          float extra_hw_target = NAN, hw_user_target = NAN, hw_hysteresis = NAN;
+          float energy_comp_kwh = NAN, energy_aux_kwh = NAN, energy_hw_kwh = NAN;
+          float runtime_comp_h = NAN, runtime_total_h = NAN, cop = NAN, heating_curve = NAN;
+          int heat_power_w = 0;
+          int aux_w = 0;
+          int total_heat_w = 0;
+          int comp_input_w = 0;
+          int fan_pct = 0;
+          int holiday_days = -1;
+          int led_level = -1;
+          int extra_hw_time = -1;
+          bool has_heat_w = false;
+          bool has_aux_w = false;
+          bool has_total_heat_w = false;
+          bool has_comp_in_w = false;
+          bool has_fan_pct = false;
+          bool valve_hw = false;
+          bool dhw_boost = false;
+          uint8_t alarm_mask = 0x0D;
+          uint8_t hw_priority_code = 0;
+          uint8_t fan_mode_code = 0;
+          bool auto_dst = false, has_sys_flags = false;
+          bool cooling_mode = false, has_mode_flags = false;
+          int filter_days = -1;
+          bool comp_on = false;
+          bool aux_on = false;
+          bool defrost = false;
+          bool alarm = false;
+          bool filter_alarm = false;
+          bool general_alarm = false;
+          bool dhw_charging = false;
+          bool simulated = id(sim_mode).state;
+          std::string mode = "Standby";
+          std::string comp_status_str = "";
+          std::string ex50_clock_str = "";
+          std::string last_alarm_log_str = "";
+          std::string last_filter_reset_str = "";
+          std::string alarm_log_hist_str = "";
+
+          static std::string prev_fw_ver = "";
+          static std::string prev_proto_ver = "";
+          if (!simulated) {
+            if (id(cz_fw_major) >= 0) {
+              char fw_buf[32];
+              uint8_t hwv = id(cz_fw_hw);
+              if (hwv >= 1 && hwv <= 26) {
+                snprintf(fw_buf, sizeof(fw_buf), "%d.%d.%d (HW %c)",
+                         id(cz_fw_major), id(cz_fw_minor), id(cz_fw_patch), (char)('A' + hwv - 1));
+              } else {
+                snprintf(fw_buf, sizeof(fw_buf), "%d.%d.%d",
+                         id(cz_fw_major), id(cz_fw_minor), id(cz_fw_patch));
+              }
+              std::string fw_str = fw_buf;
+              if (fw_str != prev_fw_ver) {
+                id(ex50_fw_version).publish_state(fw_str);
+                prev_fw_ver = fw_str;
+              }
+            }
+            if (id(cz_addr_learned)) {
+              uint16_t pid = id(cz_proto_id);
+              const char *pname = nullptr;
+              if (pid == 0x0B07) pname = "1.6";
+              else if (pid == 0x0B09) pname = "1.8";
+              else if (pid == 0x0B0D) pname = "2.21";
+              else if (pid == 0x0B10) pname = "2.50";
+              char pbuf[40];
+              if (pname != nullptr) {
+                snprintf(pbuf, sizeof(pbuf), "0x%04X (Protokoll %s)", pid, pname);
+              } else {
+                snprintf(pbuf, sizeof(pbuf), "0x%04X", pid);
+              }
+              std::string pstr = pbuf;
+              if (pstr != prev_proto_ver) {
+                id(ex50_proto_version).publish_state(pstr);
+                prev_proto_ver = pstr;
+              }
+            }
+          }
+
+          if (simulated) {
+            float jitter = ((int)(millis() / 5000) % 5 - 2) * 0.1f;
+            outdoor = 4.0f;
+            indoor = 22.1f + (jitter * 0.5f);
+            room_target = 22.0f;
+            supply_target = 27.6f;
+            heating_curve = id(cz_sim_heating_curve);
+            supply = supply_target + jitter;
+            ret = supply - 2.4f + (jitter * 0.5f);
+            hw = 54.0f - (jitter * 0.5f);
+            hw_target = 58.0f;
+            hot_gas = 49.3f + jitter;
+            exchanger_out = 29.2f + (jitter * 0.5f);
+            exhaust = 22.1f;
+            extract = -1.8f + jitter;
+            evap = -0.6f + jitter;
+            fan_pct = 48;
+            has_fan_pct = true;
+            comp_on = true;
+            comp_hz = 25.0f + jitter;
+            comp_target_hz = 25.0f;
+            cond_temp = 29.8f + jitter;
+            cond_press = 18.9f;
+            evap_press = 7.9f;
+            press_ratio = 2.4f;
+            exp_valve_target = 20.0f;
+            exp_valve_diff = 20.1f + (jitter * 0.5f);
+            heat_power_w = 1980;
+            has_heat_w = true;
+            comp_input_w = 660;
+            has_comp_in_w = true;
+            aux_w = 0;
+            has_aux_w = true;
+            total_heat_w = 1980;
+            has_total_heat_w = true;
+            energy_comp_kwh = 12345.67f;
+            energy_aux_kwh = 1234.56f;
+            energy_hw_kwh = 3456.78f;
+            runtime_comp_h = 10000.0f;
+            runtime_total_h = 25000.0f;
+            valve_hw = false;
+            dhw_boost = false;
+            alarm_mask = 0x0D;
+            filter_days = 120;
+            filter_alarm = false;
+            general_alarm = false;
+            hw_priority_code = 0x52;
+            fan_mode_code = 2;
+            holiday_days = 0;
+            led_level = 1;
+            extra_hw_target = 62.0f;
+            extra_hw_time = 180;
+            hw_user_target = 58.0f;
+            hw_hysteresis = 1.5f;
+            auto_dst = true;
+            has_sys_flags = true;
+            cooling_mode = false;
+            has_mode_flags = true;
+            comp_status_str = "Kör";
+            ex50_clock_str = "2026-01-15 12:00";
+            last_filter_reset_str = "2026-01-01 10:00";
+            last_alarm_log_str = "2026-01-15 08:00 - Systemhändelse / omstart";
+            alarm_log_hist_str = "2026-01-15 08:00|0|00;2026-01-01 10:00|3|12;2026-01-01 09:59|2|12;2025-12-28 12:00|1|12";
+            mode = "Värme";
+          } else {
+            if (!id(cz_has_data)) return;
+
+            outdoor = id(cz_outdoor);
+            indoor = id(cz_indoor);
+            room_target = id(cz_room_target);
+            supply = id(cz_supply);
+            supply_target = id(cz_supply_target);
+            ret = id(cz_return);
+            hw = id(cz_hw);
+            hw_target = id(cz_hw_target);
+            hot_gas = id(cz_hot_gas);
+            exchanger_out = id(cz_exchanger_out);
+            exhaust = id(cz_indoor);
+            extract = id(cz_extract);
+            evap = id(cz_evap);
+            cond_temp = id(cz_condensing_temp);
+            cond_press = id(cz_condensing_pressure);
+            evap_press = id(cz_evap_pressure);
+            press_ratio = id(cz_pressure_ratio);
+            exp_valve_target = id(cz_exp_valve_target);
+            exp_valve_diff = id(cz_exp_valve_diff);
+            comp_target_hz = id(cz_comp_target_hz);
+            extra_hw_target = id(cz_extra_hw_target);
+            extra_hw_time = id(cz_extra_hw_time);
+            hw_user_target = id(cz_hw_user_target);
+            hw_hysteresis = id(cz_hw_hysteresis);
+            holiday_days = id(cz_holiday_days);
+            led_level = id(cz_led_level);
+            fan_mode_code = id(cz_fan_mode);
+            auto_dst = id(cz_auto_dst);
+            has_sys_flags = id(cz_has_sys_flags);
+            cooling_mode = id(cz_cooling_mode);
+            has_mode_flags = id(cz_has_mode_flags);
+            energy_comp_kwh = id(cz_energy_comp_kwh);
+            energy_aux_kwh = id(cz_energy_aux_kwh);
+            energy_hw_kwh = id(cz_energy_hw_kwh);
+            runtime_comp_h = id(cz_runtime_comp_h);
+            runtime_total_h = id(cz_runtime_total_h);
+            heating_curve = id(cz_heating_curve);
+            alarm_mask = id(cz_alarm_mask);
+            hw_priority_code = id(cz_hw_priority);
+            filter_days = id(cz_filter_days);
+            filter_alarm = id(cz_filter_alarm) || (filter_days == 0);
+            general_alarm = id(cz_general_alarm);
+            last_alarm_log_str = id(cz_alarm_log_latest);
+            last_filter_reset_str = id(cz_alarm_log_filter);
+            alarm_log_hist_str = id(cz_alarm_log_history);
+
+            if (id(cz_hp_year) >= 2020) {
+              char cbuf[20];
+              snprintf(cbuf, sizeof(cbuf), "%04d-%02d-%02d %02d:%02d",
+                       id(cz_hp_year), id(cz_hp_month), id(cz_hp_day), id(cz_hp_hour), id(cz_hp_minute));
+              ex50_clock_str = cbuf;
+            }
+
+            if (id(cz_heat_w) >= 0) {
+              heat_power_w = id(cz_heat_w);
+              has_heat_w = true;
+            }
+            if (id(cz_aux_w) >= 0) {
+              aux_w = id(cz_aux_w);
+              has_aux_w = true;
+            }
+            if (id(cz_total_heat_w) >= 0) {
+              total_heat_w = id(cz_total_heat_w);
+              has_total_heat_w = true;
+            } else if (has_heat_w) {
+              total_heat_w = heat_power_w + (has_aux_w ? aux_w : 0);
+              has_total_heat_w = true;
+            }
+            if (id(cz_comp_input_w) >= 0) {
+              comp_input_w = id(cz_comp_input_w);
+              has_comp_in_w = true;
+            }
+            if (id(cz_fan_pct) >= 0) {
+              fan_pct = id(cz_fan_pct);
+              has_fan_pct = true;
+            }
+
+            bool hw_valid = id(cz_hw_state_valid);
+            uint8_t act = id(cz_comp_activity);
+            uint8_t mcode = id(cz_hp_mode_code);
+
+            aux_on = (has_aux_w && aux_w > 50) || (hw_valid && id(cz_hw_aux_flag));
+            dhw_boost = id(cz_dhw_boost) || (hw_valid && id(cz_hw_extra_hw_flag));
+            alarm = id(cz_alarm);
+            comp_on = hw_valid ? (act == 2 || act == 3) : (has_heat_w && heat_power_w > 50);
+            defrost = hw_valid
+              ? id(cz_hw_defrost)
+              : (!comp_on && !std::isnan(evap) && evap < -1.5f && has_fan_pct && fan_pct > 20);
+            valve_hw = hw_valid ? (mcode == 2 || mcode == 3) : id(cz_valve_hw);
+
+            if (comp_on) {
+              comp_hz = id(cz_comp_hz);
+            } else if (hw_valid || has_heat_w) {
+              comp_hz = 0.0f;
+            }
+
+            if (hw_valid) {
+              if (act == 0) comp_status_str = "Stoppad";
+              else if (act == 1) comp_status_str = "Avfrostning";
+              else if (act == 2) comp_status_str = "Kör";
+              else if (act == 3) comp_status_str = "Stannar";
+              dhw_charging = valve_hw || dhw_boost;
+            } else {
+              comp_status_str = defrost ? "Avfrostning" : (comp_on ? "Kör" : "Stoppad");
+              bool ret_indicates_dhw = (!std::isnan(ret) && !std::isnan(supply_target) &&
+                                        ret > supply_target + 8.0f && ret > 38.0f);
+              bool sup_indicates_dhw = (!std::isnan(supply) && !std::isnan(supply_target) &&
+                                        supply > supply_target + 6.0f && supply > 40.0f);
+              dhw_charging = valve_hw || dhw_boost || ret_indicates_dhw || sup_indicates_dhw;
+            }
+
+            if (defrost) {
+              mode = "Avfrostning";
+            } else if (hw_valid) {
+              if (mcode == 2) {
+                mode = comp_on ? "Varmvatten" : (aux_on ? "Varmvatten (Elpatron)" : "Standby");
+              } else if (mcode == 3) {
+                mode = comp_on ? "Värme + Varmvatten" : (aux_on ? "Varmvatten (Elpatron)" : "Standby");
+              } else if (mcode == 1) {
+                mode = comp_on ? "Värme" : (aux_on ? "Värme (Elpatron)" : "Standby");
+              } else {
+                mode = aux_on ? "Värme (Elpatron)" : "Standby";
+              }
+            } else if (!comp_on && aux_on) {
+              mode = dhw_charging ? "Varmvatten (Elpatron)" : "Värme (Elpatron)";
+            } else if (!comp_on) {
+              mode = "Standby";
+            } else if (dhw_charging) {
+              mode = "Varmvatten";
+            } else {
+              mode = "Värme";
+            }
+          }
+
+          if (has_heat_w && has_comp_in_w) {
+            if (comp_on && comp_input_w >= 50) {
+              float c = (float)heat_power_w / (float)comp_input_w;
+              if (c >= 0.0f && c <= 15.0f) cop = c;
+            } else if (!comp_on) {
+              cop = 0.0f;
+            }
+          }
+
+          std::string filter_status = "Okänd";
+          if (filter_alarm || filter_days == 0) {
+            filter_status = "Byt filter nu";
+          } else if (filter_days > 0 && filter_days <= 14) {
+            filter_status = "Snart dags";
+          } else if (filter_days > 14) {
+            filter_status = "OK";
+          }
+
+          std::string hw_priority_str = "";
+          if (hw_priority_code == 0x51) hw_priority_str = "Låg";
+          else if (hw_priority_code == 0x52) hw_priority_str = "Normal";
+          else if (hw_priority_code == 0x53) hw_priority_str = "Hög";
+
+          std::string fan_mode_str = "";
+          if (fan_mode_code == 1) fan_mode_str = "Låg";
+          else if (fan_mode_code == 2) fan_mode_str = "Normal";
+          else if (fan_mode_code == 3) fan_mode_str = "Hög";
+
+          float delta_t = NAN;
+          if (!std::isnan(supply) && !std::isnan(ret)) {
+            if (!dhw_charging && fabsf(supply - ret) < 12.0f) {
+              delta_t = supply - ret;
+            } else {
+              delta_t = 0.0f;
+            }
+          }
+
+          if (!std::isnan(outdoor))         id(ex50_outdoor_temp).publish_state(outdoor);
+          if (!std::isnan(indoor))          id(ex50_indoor_temp).publish_state(indoor);
+          if (!std::isnan(room_target))     id(ex50_room_target).publish_state(room_target);
+          if (!std::isnan(supply))          id(ex50_supply_temp).publish_state(supply);
+          if (!std::isnan(supply_target))   id(ex50_supply_target).publish_state(supply_target);
+          if (!std::isnan(ret))             id(ex50_return_temp).publish_state(ret);
+          if (!std::isnan(delta_t))         id(ex50_delta_t).publish_state(delta_t);
+          if (!std::isnan(hw))              id(ex50_hot_water_temp).publish_state(hw);
+          if (!std::isnan(hw_target))       id(ex50_hot_water_target).publish_state(hw_target);
+          if (!std::isnan(hot_gas))         id(ex50_hot_gas_temp).publish_state(hot_gas);
+          if (!std::isnan(exchanger_out))   id(ex50_exchanger_out_temp).publish_state(exchanger_out);
+          if (!std::isnan(exhaust))         id(ex50_exhaust_temp).publish_state(exhaust);
+          if (!std::isnan(extract))         id(ex50_extract_temp).publish_state(extract);
+          if (!std::isnan(evap))            id(ex50_evap_temp).publish_state(evap);
+          if (!std::isnan(comp_hz))         id(ex50_compressor_hz).publish_state(comp_hz);
+          if (has_heat_w)                   id(ex50_heat_power_w).publish_state(heat_power_w);
+          if (has_aux_w)                    id(ex50_aux_power_w).publish_state(aux_w);
+          if (has_comp_in_w)                id(ex50_comp_input_power_w).publish_state(comp_input_w);
+          if (!std::isnan(cop))             id(ex50_cop).publish_state(cop);
+          if (has_fan_pct)                  id(ex50_fan_speed).publish_state(fan_pct);
+          if (!std::isnan(energy_comp_kwh)) id(ex50_energy_comp_kwh).publish_state(energy_comp_kwh);
+          if (!std::isnan(energy_aux_kwh))  id(ex50_energy_aux_kwh).publish_state(energy_aux_kwh);
+          if (!std::isnan(energy_hw_kwh))   id(ex50_energy_hw_kwh).publish_state(energy_hw_kwh);
+          if (!std::isnan(runtime_comp_h))  id(ex50_runtime_comp_h).publish_state(runtime_comp_h);
+          if (!std::isnan(runtime_total_h)) id(ex50_runtime_total_h).publish_state(runtime_total_h);
+          if (!std::isnan(heating_curve))   id(ex50_heating_curve).publish_state(heating_curve);
+          if (!std::isnan(cond_temp))       id(ex50_condensing_temp).publish_state(cond_temp);
+          if (!std::isnan(cond_press))      id(ex50_condensing_pressure).publish_state(cond_press);
+          if (!std::isnan(evap_press))      id(ex50_evap_pressure).publish_state(evap_press);
+          if (!std::isnan(press_ratio))     id(ex50_pressure_ratio).publish_state(press_ratio);
+          if (!std::isnan(exp_valve_target)) id(ex50_exp_valve_target).publish_state(exp_valve_target);
+          if (!std::isnan(exp_valve_diff))  id(ex50_exp_valve_diff).publish_state(exp_valve_diff);
+          if (!std::isnan(comp_target_hz))  id(ex50_comp_target_hz).publish_state(comp_target_hz);
+          if (has_total_heat_w)             id(ex50_total_heat_power_w).publish_state(total_heat_w);
+          if (holiday_days >= 0)            id(ex50_holiday_days).publish_state((float)holiday_days);
+          if (led_level >= 0 && led_level <= 6) id(ex50_led_level).publish_state((float)led_level);
+          if (!std::isnan(extra_hw_target)) id(ex50_extra_hw_target).publish_state(extra_hw_target);
+          if (extra_hw_time >= 0)           id(ex50_extra_hw_time).publish_state((float)extra_hw_time);
+          if (!std::isnan(hw_user_target))  id(ex50_hw_user_target).publish_state(hw_user_target);
+          if (!std::isnan(hw_hysteresis))   id(ex50_hw_hysteresis).publish_state(hw_hysteresis);
+          id(ex50_alarm_mask).publish_state((float)alarm_mask);
+          if (filter_days >= 0) {
+            id(ex50_filter_days).publish_state((float)filter_days);
+          }
+
+          static bool first_state = true;
+          static bool prev_comp_on = false, prev_aux_on = false, prev_defrost = false, prev_alarm = false;
+          static bool prev_filter_alarm = false, prev_general_alarm = false;
+          static bool prev_valve_hw = false, prev_dhw_boost = false;
+          static bool prev_auto_dst = false, prev_has_dst = false;
+          static bool prev_cooling_mode = false, prev_has_cool = false;
+          static std::string prev_mode = "";
+          static std::string prev_filter_status = "";
+          static std::string prev_hw_priority = "";
+          static std::string prev_comp_status = "";
+          static std::string prev_fan_mode = "";
+          static std::string prev_clock = "";
+          static std::string prev_last_alarm = "";
+          static std::string prev_last_filter = "";
+          static std::string prev_alarm_hist = "";
+
+          if (first_state || comp_on != prev_comp_on)             { id(ex50_compressor_running).publish_state(comp_on);   prev_comp_on = comp_on; }
+          if (first_state || aux_on != prev_aux_on)               { id(ex50_aux_heating).publish_state(aux_on);           prev_aux_on = aux_on; }
+          if (first_state || defrost != prev_defrost)             { id(ex50_defrosting).publish_state(defrost);           prev_defrost = defrost; }
+          if (first_state || alarm != prev_alarm)                 { id(ex50_alarm).publish_state(alarm);                  prev_alarm = alarm; }
+          if (first_state || filter_alarm != prev_filter_alarm)   { id(ex50_filter_alarm).publish_state(filter_alarm);    prev_filter_alarm = filter_alarm; }
+          if (first_state || general_alarm != prev_general_alarm) { id(ex50_general_alarm).publish_state(general_alarm);  prev_general_alarm = general_alarm; }
+          if (first_state || valve_hw != prev_valve_hw)           { id(ex50_valve_hw).publish_state(valve_hw);            prev_valve_hw = valve_hw; }
+          if (first_state || dhw_boost != prev_dhw_boost)         { id(ex50_dhw_boost).publish_state(dhw_boost);          prev_dhw_boost = dhw_boost; }
+          if (has_sys_flags && (!prev_has_dst || auto_dst != prev_auto_dst)) {
+            id(ex50_auto_dst).publish_state(auto_dst);
+            prev_auto_dst = auto_dst;
+            prev_has_dst = true;
+          }
+          if (has_mode_flags && (!prev_has_cool || cooling_mode != prev_cooling_mode)) {
+            id(ex50_cooling_mode).publish_state(cooling_mode);
+            prev_cooling_mode = cooling_mode;
+            prev_has_cool = true;
+          }
+          if (first_state || mode != prev_mode)                   { id(ex50_mode).publish_state(mode);                    prev_mode = mode; }
+          if (first_state || filter_status != prev_filter_status) { id(ex50_filter_status).publish_state(filter_status);  prev_filter_status = filter_status; }
+          if (!hw_priority_str.empty() && (first_state || hw_priority_str != prev_hw_priority)) {
+            id(ex50_hw_priority).publish_state(hw_priority_str);
+            prev_hw_priority = hw_priority_str;
+          }
+          if (!comp_status_str.empty() && (first_state || comp_status_str != prev_comp_status)) {
+            id(ex50_comp_status).publish_state(comp_status_str);
+            prev_comp_status = comp_status_str;
+          }
+          if (!fan_mode_str.empty() && (first_state || fan_mode_str != prev_fan_mode)) {
+            id(ex50_fan_mode).publish_state(fan_mode_str);
+            prev_fan_mode = fan_mode_str;
+          }
+          if (!ex50_clock_str.empty() && ex50_clock_str != prev_clock) {
+            id(ex50_clock).publish_state(ex50_clock_str);
+            prev_clock = ex50_clock_str;
+          }
+          if (!last_alarm_log_str.empty() && last_alarm_log_str != prev_last_alarm) {
+            id(ex50_last_alarm_log).publish_state(last_alarm_log_str);
+            prev_last_alarm = last_alarm_log_str;
+          }
+          if (!last_filter_reset_str.empty() && last_filter_reset_str != prev_last_filter) {
+            id(ex50_last_filter_reset).publish_state(last_filter_reset_str);
+            prev_last_filter = last_filter_reset_str;
+          }
+          if (!alarm_log_hist_str.empty() && alarm_log_hist_str != prev_alarm_hist) {
+            id(ex50_alarm_log_history).publish_state(alarm_log_hist_str);
+            prev_alarm_hist = alarm_log_hist_str;
+          }
+          static float prev_curve_ctrl = NAN;
+          if (!std::isnan(heating_curve) &&
+              (std::isnan(prev_curve_ctrl) || fabsf(heating_curve - prev_curve_ctrl) >= 0.05f)) {
+            id(ex50_heating_curve_ctrl).publish_state(heating_curve);
+            prev_curve_ctrl = heating_curve;
+          }
+          first_state = false;

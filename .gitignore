@@ -1,0 +1,19 @@
+# AI assistant & local agent rules (never commit)
+GEMINI.md
+.agent/
+.gemini/
+
+# ESPHome secrets & local personal configs (never commit)
+secrets.yaml
+.esphome/
+*.local.yaml
+*.local.yml
+
+# OS, editor & temporary files
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
+__pycache__/
+.vscode/
+.idea/
