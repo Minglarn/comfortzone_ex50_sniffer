@@ -1,13 +1,13 @@
 # Board: Generic ESP32-S3 Board (Generic)
 # Definition: definitions/boards/generic-esp32s3/manifest.yaml
-# Version: v2026.12.23.04
+# Version: v2026.12.23.05
 
 esphome:
   name: comfortzone-ex50
   friendly_name: comfortzone-ex50
   project:
     name: "comfortzone.ex50_sniffer"
-    version: "2026.12.23.04"
+    version: "2026.12.23.05"
 
 esp32:
   variant: esp32s3

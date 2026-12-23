@@ -10,11 +10,11 @@ Projektet använder **enbart** ESPHome native API (port 6053) — ingen MQTT-bro
 
 | Fil | Funktion | Version |
 |---|---|---|
-| [comfortzone-ex50-card.js](comfortzone-ex50-card.js) | Interaktivt Lovelace-kort för Home Assistant (4 vyer inkl. kompakt läge) | `v2026.12.23.04` |
-| [comfortzone_ex50_sniffer.yaml](comfortzone_ex50_sniffer.yaml) | ESPHome-firmware för RS-485-avkodning och styrning | `v2026.12.23.04` |
-| [home_assistant_notify.yaml](home_assistant_notify.yaml) | Valfritt avvikelselarm (pushnotis vid fel/avvikelser) | `v2026.12.23.04` |
-| [home_assistant_notify_mode.yaml](home_assistant_notify_mode.yaml) | Valfri notisautomation vid driftlägesbyte | `v2026.12.23.04` |
-| [secrets.yaml.example](secrets.yaml.example) | Mall för ESPHome secrets.yaml (utan riktiga lösenord) | `v2026.12.23.04` |
+| [comfortzone-ex50-card.js](comfortzone-ex50-card.js) | Interaktivt Lovelace-kort för Home Assistant (4 vyer inkl. kompakt läge) | `v2026.12.23.05` |
+| [comfortzone_ex50_sniffer.yaml](comfortzone_ex50_sniffer.yaml) | ESPHome-firmware för RS-485-avkodning och styrning | `v2026.12.23.05` |
+| [home_assistant_notify.yaml](home_assistant_notify.yaml) | Valfritt avvikelselarm (pushnotis vid fel/avvikelser) | `v2026.12.23.05` |
+| [home_assistant_notify_mode.yaml](home_assistant_notify_mode.yaml) | Valfri notisautomation vid driftlägesbyte | `v2026.12.23.05` |
+| [secrets.yaml.example](secrets.yaml.example) | Mall för ESPHome secrets.yaml (utan riktiga lösenord) | `v2026.12.23.05` |
 
 ---
 
@@ -83,13 +83,16 @@ Räkna de 4 metallstiften från **vänster till höger (1–4)** och summra med 
 
 | Stift i RJ11 (6P4C) | Funktion i EX50 | Plint på Waveshare ESP32-S3-RS485-CAN | Åtgärd |
 | :--- | :--- | :--- | :--- |
-| **Stift 1** (Ytterst vänster) | Matningsspänning / GND | **ANSLUT EJ** | Klipp av och isolera ledaren separat med krympslang eller eltejp |
+| **Stift 1** (Ytterst vänster) | Matningsspänning / GND | **Rekommenderas ej** | Isolera separat med krympslang eller eltejp (se punkt 2) |
 | **Stift 2** (Mitten-vänster) | **RS-485 Data** | **`RS485 B-`** (eller `A+`, se punkt 3) | Skruvplint nere till höger (vänstra RS485-skruven) |
 | **Stift 3** (Mitten-höger) | **RS-485 Data** | **`RS485 A+`** (eller `B-`, se punkt 3) | Skruvplint längst ner till höger (högra RS485-skruven) |
-| **Stift 4** (Ytterst höger) | GND / Matningsspänning | **ANSLUT EJ** | Klipp av och isolera ledaren separat med krympslang eller eltejp |
+| **Stift 4** (Ytterst höger) | GND / Matningsspänning | **Rekommenderas ej** | Isolera separat med krympslang eller eltejp (se punkt 2) |
 
 ### 2. Strömförsörjning och kontrollmätning
-1. **Isolera Stift 1 och Stift 4 direkt:** Ytterstiften bär spänning från pannans styrkort och får aldrig kortslutas mot varandra eller anslutas till RS485-plinten.
+1. **Stift 1 och Stift 4 (rekommenderas ej att ansluta):** Ytterstiften bär lågspänning (DC) och jord från pannans styrkort och får aldrig kortslutas mot varandra eller anslutas till RS485-plinten. Rent tekniskt går det att mata Waveshare ESP32-S3-RS485-CAN (`DC 7~36V`) från Stift 1 och 4 efter noggrann mätning av spänningsnivå och polaritet med multimeter, men detta **rekommenderas ej** och sker helt på egen risk:
+   - **Galvanisk isolering försvinner:** Waveshare-modulens inbyggda isolerade RS-485 håller bara ESP32 elektriskt skild från EX50:s styrkort när modulen har egen matning (särskilt viktigt om en dator senare kopplas in via USB-C).
+   - **Wi-Fi-strömspikar:** En ESP32-S3 kan dra korta strömtoppar på 350–500 mA vid Wi-Fi-sändning, vilket kan orsaka spänningsfall, störningar mot pannans displaybuss eller utlöst säkring på styrkortet.
+   - **Säkrast:** Använd extern strömförsörjning och isolera ledarna från Stift 1 och Stift 4 separat med krympslang eller eltejp.
 2. **Lämna CAN-plintarna tomma:** Skruvplintarna `CAN L` och `CAN H` nere till vänster används inte.
 3. **Extern strömförsörjning (`DC 7~36V` eller `Type-C`):** Om du matar modulen via skruvplinten uppe till höger (t.ex. 12V DC-adapter), kontrollmät polariteten med multimeter så att **Minus (-)** går till **`GND`** (vänstra skruven) och **Plus (+)** går till **`VCC`** (högra skruven).
 
@@ -149,7 +152,7 @@ Home Assistant saknar en egen officiell butik för anpassade gränssnittskort; i
    ```
 
 2. Registrera resursen under **Inställningar -> Kontrollpaneler -> Resurser -> Lägg till resurs**:
-   - **URL:** `/local/comfortzone-ex50-card.js?v=2026.12.23.04`
+   - **URL:** `/local/comfortzone-ex50-card.js?v=2026.12.23.05`
    - **Typ:** `JavaScript-modul`
 3. Gör en hård omladdning av webbläsaren (`Ctrl+F5`).
 
@@ -245,7 +248,7 @@ Styrning av EX50 via RS-485 är byggd med flera skyddslager:
 |---|---|---|
 | Inga mätvärden uppdateras i Home Assistant | `A` och `B` på RS-485 är omkastade, eller fel GPIO-pinnar | Bryt strömmen, byt plats på `A` och `B`, och kontrollera `tx_pin`/`rx_pin`/`flow_control_pin` i YAML. |
 | Kortet visar `--` på samtliga värden | Prefixet kunde inte auto-upptäckas | Ange `prefix: ditt_esphome_prefix` explicit i kortets YAML-konfiguration. |
-| Ändringar i kortet syns inte efter uppdatering | Webbläsarcache | Höj `?v=2026.12.23.04` på resurs-URL:en under *Kontrollpaneler -> Resurser* och tryck `Ctrl+F5`. |
+| Ändringar i kortet syns inte efter uppdatering | Webbläsarcache | Höj `?v=2026.12.23.05` på resurs-URL:en under *Kontrollpaneler -> Resurser* och tryck `Ctrl+F5`. |
 | Trendpilar saknas eller 24 h-stapeln visar `LIVE` | Home Assistant Recorder saknar historik för givarna eller är avstängd | Ge anläggningen lite drifttid så databasen fylls. Om du inte använder Recorder kan du sätta `show_trends: false` och `show_mode_24h: false`. |
 | Går inte att ändra värmekurva | Skrivskydd aktivt eller fel protokoll | Kontrollera att `Tillåt styrning (EX50)` är PÅ och att `EX50 Protokoll` visar `0x0B09`. |
 | Enstaka `CRC-fel` i ESPHome-loggen | Normal kollision på delad RS-485-buss | Inget att oroa sig för så länge värdena uppdateras. Trasiga ramar kastas alltid automatiskt. |
