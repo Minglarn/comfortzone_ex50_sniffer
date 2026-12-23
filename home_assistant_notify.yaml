@@ -1,4 +1,4 @@
-# Version: v2026.12.23.05
+# Version: v2026.12.23.06
 alias: ComfortZone EX50 - Avvikelselarm
 description: Skickar notis till din telefon endast vid avvikelser (larm, filter, elpatron, lång avfrostning, fläktstopp, lågt varmvatten eller tappad kontakt).
 mode: queued
