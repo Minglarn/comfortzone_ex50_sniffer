@@ -1,4 +1,4 @@
-# Version: v2026.12.23.01
+# Version: v2026.12.23.02
 alias: ComfortZone EX50 - Nytt driftläge
 description: Skickar notis till din telefon när värmepumpen byter driftläge (separat från avvikelselarm så den enkelt kan slås av/på).
 mode: queued

@@ -1,4 +1,4 @@
-// ComfortZone EX50 Multi-Variant Card v2026.12.23.01
+// ComfortZone EX50 Multi-Variant Card v2026.12.23.02
 const CZ_TREND_SPECS = {
   franluft:       { winMin: 30, deadband: 0.2, unit: "°C" },
   innetemperatur: { winMin: 30, deadband: 0.2, unit: "°C" },
@@ -3767,7 +3767,7 @@ class ComfortZoneEx50Card extends HTMLElement {
             <span class="sys-item" data-ent="sensor:flaktlage" data-tip="fan_mode">FLÄKT: <strong id="sys-fan-mode">--</strong></span>
             <span class="sys-item" data-ent="sensor:esphome_version" data-tip="fw">ESPHOME: <strong id="sys-esphome">--</strong></span>
           </div>
-          <span class="sys-ver">KORT v2026.12.23.01</span>
+          <span class="sys-ver">KORT v2026.12.23.02</span>
         </div>
       </ha-card>
     `;

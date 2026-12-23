@@ -4,15 +4,17 @@ Lokal, molnfri övervakning och säker värmekurvestyrning av frånluftsvärmepu
 
 Projektet använder **enbart** ESPHome native API (port 6053) — ingen MQTT-broker eller molntjänst krävs.
 
+![ComfortZone EX50 Lovelace-kort i SKÅP-vy](docs/comfortzone-ex50-card-skap.jpg)
+
 ## Filer och versioner (CalVer)
 
 | Fil | Funktion | Version |
 |---|---|---|
-| [comfortzone-ex50-card.js](comfortzone-ex50-card.js) | Interaktivt Lovelace-kort för Home Assistant (4 vyer inkl. kompakt läge) | `v2026.12.23.01` |
-| [comfortzone_ex50_sniffer.yaml](comfortzone_ex50_sniffer.yaml) | ESPHome-firmware för RS-485-avkodning och styrning | `v2026.12.23.01` |
-| [home_assistant_notify.yaml](home_assistant_notify.yaml) | Valfritt avvikelselarm (pushnotis vid fel/avvikelser) | `v2026.12.23.01` |
-| [home_assistant_notify_mode.yaml](home_assistant_notify_mode.yaml) | Valfri notisautomation vid driftlägesbyte | `v2026.12.23.01` |
-| [secrets.yaml.example](secrets.yaml.example) | Mall för ESPHome secrets.yaml (utan riktiga lösenord) | `v2026.12.23.01` |
+| [comfortzone-ex50-card.js](comfortzone-ex50-card.js) | Interaktivt Lovelace-kort för Home Assistant (4 vyer inkl. kompakt läge) | `v2026.12.23.02` |
+| [comfortzone_ex50_sniffer.yaml](comfortzone_ex50_sniffer.yaml) | ESPHome-firmware för RS-485-avkodning och styrning | `v2026.12.23.02` |
+| [home_assistant_notify.yaml](home_assistant_notify.yaml) | Valfritt avvikelselarm (pushnotis vid fel/avvikelser) | `v2026.12.23.02` |
+| [home_assistant_notify_mode.yaml](home_assistant_notify_mode.yaml) | Valfri notisautomation vid driftlägesbyte | `v2026.12.23.02` |
+| [secrets.yaml.example](secrets.yaml.example) | Mall för ESPHome secrets.yaml (utan riktiga lösenord) | `v2026.12.23.02` |
 
 ---
 
@@ -132,7 +134,7 @@ Home Assistant saknar en egen officiell butik för anpassade gränssnittskort; i
    ```
 
 2. Registrera resursen under **Inställningar -> Kontrollpaneler -> Resurser -> Lägg till resurs**:
-   - **URL:** `/local/comfortzone-ex50-card.js?v=2026.12.23.01`
+   - **URL:** `/local/comfortzone-ex50-card.js?v=2026.12.23.02`
    - **Typ:** `JavaScript-modul`
 3. Gör en hård omladdning av webbläsaren (`Ctrl+F5`).
 
@@ -228,7 +230,7 @@ Styrning av EX50 via RS-485 är byggd med flera skyddslager:
 |---|---|---|
 | Inga mätvärden uppdateras i Home Assistant | `A` och `B` på RS-485 är omkastade, eller fel GPIO-pinnar | Bryt strömmen, byt plats på `A` och `B`, och kontrollera `tx_pin`/`rx_pin`/`flow_control_pin` i YAML. |
 | Kortet visar `--` på samtliga värden | Prefixet kunde inte auto-upptäckas | Ange `prefix: ditt_esphome_prefix` explicit i kortets YAML-konfiguration. |
-| Ändringar i kortet syns inte efter uppdatering | Webbläsarcache | Höj `?v=2026.12.23.01` på resurs-URL:en under *Kontrollpaneler -> Resurser* och tryck `Ctrl+F5`. |
+| Ändringar i kortet syns inte efter uppdatering | Webbläsarcache | Höj `?v=2026.12.23.02` på resurs-URL:en under *Kontrollpaneler -> Resurser* och tryck `Ctrl+F5`. |
 | Trendpilar saknas eller 24 h-stapeln visar `LIVE` | Home Assistant Recorder saknar historik för givarna eller är avstängd | Ge anläggningen lite drifttid så databasen fylls. Om du inte använder Recorder kan du sätta `show_trends: false` och `show_mode_24h: false`. |
 | Går inte att ändra värmekurva | Skrivskydd aktivt eller fel protokoll | Kontrollera att `Tillåt styrning (EX50)` är PÅ och att `EX50 Protokoll` visar `0x0B09`. |
 | Enstaka `CRC-fel` i ESPHome-loggen | Normal kollision på delad RS-485-buss | Inget att oroa sig för så länge värdena uppdateras. Trasiga ramar kastas alltid automatiskt. |
