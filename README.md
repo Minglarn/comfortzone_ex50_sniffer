@@ -10,11 +10,11 @@ Projektet använder **enbart** ESPHome native API (port 6053) — ingen MQTT-bro
 
 | Fil | Funktion | Version |
 |---|---|---|
-| [comfortzone-ex50-card.js](comfortzone-ex50-card.js) | Interaktivt Lovelace-kort för Home Assistant (4 vyer inkl. kompakt läge) | `v2026.12.23.02` |
-| [comfortzone_ex50_sniffer.yaml](comfortzone_ex50_sniffer.yaml) | ESPHome-firmware för RS-485-avkodning och styrning | `v2026.12.23.02` |
-| [home_assistant_notify.yaml](home_assistant_notify.yaml) | Valfritt avvikelselarm (pushnotis vid fel/avvikelser) | `v2026.12.23.02` |
-| [home_assistant_notify_mode.yaml](home_assistant_notify_mode.yaml) | Valfri notisautomation vid driftlägesbyte | `v2026.12.23.02` |
-| [secrets.yaml.example](secrets.yaml.example) | Mall för ESPHome secrets.yaml (utan riktiga lösenord) | `v2026.12.23.02` |
+| [comfortzone-ex50-card.js](comfortzone-ex50-card.js) | Interaktivt Lovelace-kort för Home Assistant (4 vyer inkl. kompakt läge) | `v2026.12.23.03` |
+| [comfortzone_ex50_sniffer.yaml](comfortzone_ex50_sniffer.yaml) | ESPHome-firmware för RS-485-avkodning och styrning | `v2026.12.23.03` |
+| [home_assistant_notify.yaml](home_assistant_notify.yaml) | Valfritt avvikelselarm (pushnotis vid fel/avvikelser) | `v2026.12.23.03` |
+| [home_assistant_notify_mode.yaml](home_assistant_notify_mode.yaml) | Valfri notisautomation vid driftlägesbyte | `v2026.12.23.03` |
+| [secrets.yaml.example](secrets.yaml.example) | Mall för ESPHome secrets.yaml (utan riktiga lösenord) | `v2026.12.23.03` |
 
 ---
 
@@ -67,22 +67,41 @@ Projektet använder **enbart** ESPHome native API (port 6053) — ingen MQTT-bro
 
 Om du använder en annan ESP32-modell eller en extern RS-485-modul (t.ex. MAX485 eller SP3485), anpassa `esp32:`, eventuell `psram:`-sektion samt `tx_pin`, `rx_pin` och `flow_control_pin` efter din hårdvara.
 
-### Inkoppling på EX50
+## Inkoppling av RS-485 (RJ11 / 6P4C)
 
-Anslut ESP32-kortets RS-485-plint **parallellt** med värmepumpens befintliga RS-485-buss:
+![Kopplingsschema: ComfortZone EX50 (RJ11) - ESP32 RS485](docs/wiring-rj11-rs485.jpg)
 
-| ESP32 / RS-485-modul | ComfortZone EX50 |
-|---|---|
-| `A` / `D+` | Buss `A` / `D+` |
-| `B` / `D-` | Buss `B` / `D-` |
-| `GND` (vid behov) | Buss `GND` (referensjord) |
+> **VIKTIGT – Lita inte på kabelfärger!**
+> Färgerna inuti en RJ11-kabel varierar kraftigt mellan tillverkare, och ordningen kan dessutom bli spegelvänd beroende på vilken ände av sladden du klipper av (i referensbygget var ledarna t.ex. grön, brun, vit och gul – din kabel ser sannolikt helt annorlunda ut). Utgå **enbart** från stiftens fysiska position i RJ11-kontakten och kontrollmät med multimeter innan du skruvar fast något.
 
-### Säkerhetsanvisningar vid inkoppling
+### 1. Identifiera stiften i RJ11-kontakten
+Håll RJ11-kontakten (6P4C – 6 spår där de **4 mittersta** har metallstift) med:
+- **Plastklacken (spärren) NEDÅT**
+- **Guldblecken UPPÅT** mot dig och kabeln pekande nedåt mot kroppen
 
+Räkna de 4 bestyckade stiften från **vänster till höger (1–4)** och följ eller summra (kontinuitetsmät) vilken ledare i den avklippta änden som går till vilket stift:
+
+| Stift i RJ11 (6P4C) | Funktion i EX50 | Anslutning på ESP32 RS-485-modul | Kommentar |
+| :--- | :--- | :--- | :--- |
+| **Stift 1** (Ytterst vänster) | Matningsspänning / GND | **ANSLUT EJ** | Klipp av jämnt och isolera änden separat med krympslang eller eltejp |
+| **Stift 2** (Mitten-vänster) | **RS-485 Data** (`A+` / `B-`) | **`A+`** (eller `B-`, se steg 3) | Datapar RS-485 |
+| **Stift 3** (Mitten-höger) | **RS-485 Data** (`B-` / `A+`) | **`B-`** (eller `A+`, se steg 3) | Datapar RS-485 |
+| **Stift 4** (Ytterst höger) | GND / Matningsspänning | **ANSLUT EJ** | Klipp av jämnt och isolera änden separat med krympslang eller eltejp |
+
+### 2. Kontrollmät innan du kopplar in modulen
+Innan du ansluter ledarna till skruvplinten på din RS-485-modul bör du verifiera kablaget med multimeter:
 1. **Bryt alltid strömmen** till värmepumpen innan du öppnar elutrymmet eller ansluter kablar på kretskortet.
-2. **Lägg inte till extra terminering (120 ohm)** om RS-485-bussen redan är terminerad i sina ändpunkter.
-3. **Polvändning:** Om inga paket tas emot efter uppstart är `A` och `B` oftast omkastade. Polvändning på RS-485 skadar normalt inte hårdvaran men ger ingen avkodning.
-4. **Börja passivt:** Lämna brytaren `Tillåt styrning (EX50)` **AV** tills du verifierat att samtliga mätvärden läses in korrekt.
+2. **Kontinuitetstest (kabeln urkopplad ur pannan):** Summra från varje guldbleck i RJ11-kontakten till respektive skalad ledare så du är säker på vilka två trådar som är **mittersta paret (Stift 2 och Stift 3)**.
+3. **Isolera ytterstiften direkt:** De två yttre ledarna (**Stift 1 och Stift 4**) bär spänning och jord från pannans styrkort. Om någon av dessa kortsluts mot varandra eller skruvas in på `A+`/`B-` riskerar du att skada antingen RS-485-transceivern eller säkringen på pannans kort. Isolera dem var för sig innan du sätter kontakten i pannan.
+4. **Extern strömförsörjning till ESP32:** Driv ESP32-modulen med egen extern DC-adapter (eller USB-C beroende på kort). Kontrollmät polariteten (`+` mot `VIN` och `-` mot `GND`) innan spänning slås på.
+5. **Termineringsmotstånd (120 Ohm):** Ställ eventuell `120R`-brytare på RS-485-modulen i läge **`OFF`** när du lyssnar på den befintliga bussen.
+
+### 3. Verifiering av A+ och B- vid första uppstart
+RS-485-standarden tar inte skada om `A+` och `B-` råkar skiftas med varandra – kommunikationen uteblir bara tills polariteten är rätt:
+- Anslut **Stift 2** till `A+` och **Stift 3** till `B-`.
+- Öppna ESPHome-loggen. Om du direkt ser giltiga sensordata rulla in ligger polariteten rätt.
+- Om alla sensorer förblir tomma (`unknown` / `n/a`), gör modulen spänningslös och **skifta plats på de två mittledarna** (`A+` och `B-`) i skruvplinten.
+- **Börja passivt:** Lämna brytaren `Tillåt styrning (EX50)` **AV** tills du verifierat att samtliga mätvärden läses in korrekt.
 
 ---
 
@@ -134,7 +153,7 @@ Home Assistant saknar en egen officiell butik för anpassade gränssnittskort; i
    ```
 
 2. Registrera resursen under **Inställningar -> Kontrollpaneler -> Resurser -> Lägg till resurs**:
-   - **URL:** `/local/comfortzone-ex50-card.js?v=2026.12.23.02`
+   - **URL:** `/local/comfortzone-ex50-card.js?v=2026.12.23.03`
    - **Typ:** `JavaScript-modul`
 3. Gör en hård omladdning av webbläsaren (`Ctrl+F5`).
 
@@ -230,7 +249,7 @@ Styrning av EX50 via RS-485 är byggd med flera skyddslager:
 |---|---|---|
 | Inga mätvärden uppdateras i Home Assistant | `A` och `B` på RS-485 är omkastade, eller fel GPIO-pinnar | Bryt strömmen, byt plats på `A` och `B`, och kontrollera `tx_pin`/`rx_pin`/`flow_control_pin` i YAML. |
 | Kortet visar `--` på samtliga värden | Prefixet kunde inte auto-upptäckas | Ange `prefix: ditt_esphome_prefix` explicit i kortets YAML-konfiguration. |
-| Ändringar i kortet syns inte efter uppdatering | Webbläsarcache | Höj `?v=2026.12.23.02` på resurs-URL:en under *Kontrollpaneler -> Resurser* och tryck `Ctrl+F5`. |
+| Ändringar i kortet syns inte efter uppdatering | Webbläsarcache | Höj `?v=2026.12.23.03` på resurs-URL:en under *Kontrollpaneler -> Resurser* och tryck `Ctrl+F5`. |
 | Trendpilar saknas eller 24 h-stapeln visar `LIVE` | Home Assistant Recorder saknar historik för givarna eller är avstängd | Ge anläggningen lite drifttid så databasen fylls. Om du inte använder Recorder kan du sätta `show_trends: false` och `show_mode_24h: false`. |
 | Går inte att ändra värmekurva | Skrivskydd aktivt eller fel protokoll | Kontrollera att `Tillåt styrning (EX50)` är PÅ och att `EX50 Protokoll` visar `0x0B09`. |
 | Enstaka `CRC-fel` i ESPHome-loggen | Normal kollision på delad RS-485-buss | Inget att oroa sig för så länge värdena uppdateras. Trasiga ramar kastas alltid automatiskt. |
